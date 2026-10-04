@@ -4,24 +4,15 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { LeadForm } from "@/components/lead-form";
-import { useI18n } from "@/lib/i18n";
+import { formatDate, useContent, useI18n } from "@/lib/i18n";
 
-const services = [
-  { number: "01", title: "Content Marketing", tag: "CONTENT", description: "Stories people remember. Content systems that build long-term brand attention." },
-  { number: "02", title: "Paid Media", tag: "MEDIA", description: "Right message. Right audience. Right moment. Performance advertising that scales." },
-  { number: "03", title: "Social Growth", tag: "GROWTH", description: "Community-driven growth. Organic reach that converts. Culture-first strategy." },
-  { number: "04", title: "Creative Strategy", tag: "STRATEGY", description: "Brand positioning that cuts through. Creative platforms built for attention." },
-  { number: "05", title: "Growth Intelligence", tag: "INTEL", description: "Data that drives decisions. Measurement frameworks for sustainable growth." },
-];
-
-const cases = [
-  { client: "Halo Hospitality", title: "A quiet repositioning for a loud category", metric: "+64%", label: "direct bookings", tone: "case-halo" },
-  { client: "Arc Finance", title: "Turning a complex product into a clear invitation", metric: "3.4×", label: "organic intent traffic", tone: "case-arc" },
-  { client: "Nova Living", title: "A launch that felt inevitable", metric: "42k", label: "people in the waitlist", tone: "case-nova" },
-];
+const CASE_SLUGS = ["halo-hospitality", "arc-finance", "nova-living"] as const;
+const POST_SLUGS = ["attention-economy", "brand-narrative", "full-funnel"] as const;
+const TONES = ["case-halo", "case-arc", "case-nova"] as const;
 
 function Hero() {
   const { t } = useI18n();
+  const { heroIndex } = useContent();
   return (
     <section className="hero-section" aria-labelledby="hero-heading">
       <div className="hero-background" aria-hidden="true">
@@ -44,18 +35,18 @@ function Hero() {
           </Reveal>
           <Reveal delay={300} className="hero-actions">
             <Link className="btn btn-primary" href="/#contact">
-              {t("hero.cta.primary")}
+              {t("hero.ctaPrimary")}
               <ArrowUpRight size={18} />
             </Link>
             <Link className="btn btn-text link-arrow" href="/work">
-              {t("hero.cta.secondary")}
+              {t("hero.ctaSecondary")}
               <ArrowUpRight size={16} />
             </Link>
           </Reveal>
         </div>
         <Reveal delay={400} className="hero-visual" aria-hidden="true">
           <div className="hero-stack">
-            {["ATTENTION", "STORY", "AMPLIFY", "CONVERT", "GROW"].map((word, index) => (
+            {heroIndex.map((word, index) => (
               <span className="hero-stack-word" key={word}>
                 <i>0{index + 1}</i>
                 {word}
@@ -87,12 +78,8 @@ function Manifesto() {
         </Reveal>
         <Reveal delay={200} className="manifesto-body">
           <p className="manifesto-lede">{t("manifesto.lede")}</p>
-          <p className="manifesto-note">
-            {t("manifesto.note.1")}
-          </p>
-          <p className="manifesto-note">
-            {t("manifesto.note.2")}
-          </p>
+          <p className="manifesto-note">{t("manifesto.note.1")}</p>
+          <p className="manifesto-note">{t("manifesto.note.2")}</p>
         </Reveal>
       </div>
     </section>
@@ -101,13 +88,7 @@ function Manifesto() {
 
 function Method() {
   const { t } = useI18n();
-  const steps = [
-    ["01", "ATTENTION", "Make the first second impossible to ignore.", "We find the tension, the truth, and the visual signal that gives people a reason to stop."],
-    ["02", "STORY", "Turn what you make into what people remember.", "We build a narrative world that gives every message a point of view and every channel a role."],
-    ["03", "AMPLIFY", "Put the right story in the right rooms.", "We connect paid, organic, creator, and partnership programs into one intelligent distribution engine."],
-    ["04", "CONVERT", "Make interest feel inevitable.", "We design the moments where curiosity becomes commitment—with clarity, momentum, and trust."],
-    ["05", "GROW", "See the next move before the market does.", "We turn evidence into action, so every campaign makes the next one sharper."],
-  ];
+  const { methodSteps } = useContent();
   return (
     <section className="section method-section" id="method" aria-labelledby="method-heading">
       <div className="container">
@@ -119,14 +100,14 @@ function Method() {
           {t("method.description")}
         </Reveal>
         <div className="method-list">
-          {steps.map(([number, title, statement, description], index) => (
-            <Reveal key={number} delay={index * 80 + 200} className="method-row">
-              <span className="method-number">{number}</span>
+          {methodSteps.map((step, index) => (
+            <Reveal key={step.number} delay={index * 80 + 200} className="method-row">
+              <span className="method-number">{step.number}</span>
               <div className="method-content">
-                <h3>{title}</h3>
-                <p className="method-statement">{statement}</p>
+                <h3>{step.title}</h3>
+                <p className="method-statement">{step.statement}</p>
               </div>
-              <p className="method-row-text">{description}</p>
+              <p className="method-row-text">{step.description}</p>
               <ArrowUpRight className="method-arrow" size={20} />
             </Reveal>
           ))}
@@ -138,6 +119,7 @@ function Method() {
 
 function Services() {
   const { t } = useI18n();
+  const { serviceItems } = useContent();
   return (
     <section className="section services-section" id="services" aria-labelledby="services-heading">
       <div className="container">
@@ -149,8 +131,8 @@ function Services() {
           {t("services.description")}
         </Reveal>
         <div className="services-list">
-          {services.map((service, index) => (
-            <Reveal key={service.number} delay={index * 80 + 200} className="service-item">
+          {serviceItems.map((service, index) => (
+            <Reveal key={service.id} delay={index * 80 + 200} className="service-item">
               <div className="service-header">
                 <span className="service-number">{service.number}</span>
                 <span className="service-tag">{service.tag}</span>
@@ -171,6 +153,7 @@ function Services() {
 
 function Work() {
   const { t } = useI18n();
+  const { cases } = useContent();
   return (
     <section className="section work-section" aria-labelledby="work-heading">
       <div className="container">
@@ -182,27 +165,30 @@ function Work() {
           {t("work.description")}
         </Reveal>
         <div className="work-grid">
-          {cases.map((item, index) => (
-            <Reveal key={item.client} delay={index * 100 + 200} className="work-card">
-              <Link href={`/work/${item.client.toLowerCase().replaceAll(" ", "-")}`} className="work-card-link" aria-label={`Read ${item.client} case study`}>
-                <div className="work-card-visual">
-                  <span className="work-card-number">0{index + 1}</span>
-                  <div className={`work-card-shape ${item.tone}`} />
-                </div>
-                <div className="work-card-content">
-                  <div className="work-card-meta">
-                    <span className="work-card-metric">{item.metric}</span>
-                    <span className="work-card-label">{item.label}</span>
+          {CASE_SLUGS.map((slug, index) => {
+            const item = cases[slug];
+            return (
+              <Reveal key={slug} delay={index * 100 + 200} className="work-card">
+                <Link href={`/work/${slug}`} className="work-card-link" aria-label={t("a11y.readCase", { client: item.client })}>
+                  <div className="work-card-visual">
+                    <span className="work-card-number">0{index + 1}</span>
+                    <div className={`work-card-shape ${TONES[index]}`} />
                   </div>
-                  <h3 className="work-card-title">{item.title}</h3>
-                  <span className="work-card-arrow link-arrow">
-                    {t("work.view")}
-                    <ArrowUpRight size={16} />
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
+                  <div className="work-card-content">
+                    <div className="work-card-meta">
+                      <span className="work-card-metric">{item.metric}</span>
+                      <span className="work-card-label">{item.label}</span>
+                    </div>
+                    <h3 className="work-card-title">{item.title}</h3>
+                    <span className="work-card-arrow link-arrow">
+                      {t("work.view")}
+                      <ArrowUpRight size={16} />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
         <Reveal delay={500} className="work-cta">
           <Link className="btn btn-outline" href="/work">
@@ -217,7 +203,7 @@ function Work() {
 
 function About() {
   const { t } = useI18n();
-  const roles = ["Strategists", "Designers", "Creators", "Developers", "Problem solvers"];
+  const { roles } = useContent();
   return (
     <section className="section about-section" id="about" aria-labelledby="about-heading">
       <div className="container">
@@ -227,10 +213,8 @@ function About() {
         </Reveal>
         <Reveal delay={150} className="about-body">
           <p className="about-lede">{t("about.lede")}</p>
-          <p className="about-note">
-            {t("about.note")}
-          </p>
-          <ul className="about-roles" aria-label="Team roles">
+          <p className="about-note">{t("about.note")}</p>
+          <ul className="about-roles" aria-label={t("a11y.teamRoles")}>
             {roles.map((role) => (
               <li key={role}>{role}</li>
             ))}
@@ -243,6 +227,8 @@ function About() {
 
 function Engine() {
   const { t } = useI18n();
+  const { engineNodes, engineStats } = useContent();
+  const nodeClasses = ["node-attention", "node-story", "node-amplify", "node-convert", "node-grow"];
   return (
     <section className="section engine-section" aria-labelledby="engine-heading">
       <div className="container">
@@ -256,18 +242,12 @@ function Engine() {
               {t("engine.text")}
             </Reveal>
             <Reveal delay={200} className="engine-stats">
-              <div className="engine-stat">
-                <strong>{t("engine.stat.1.value")}</strong>
-                <span>{t("engine.stat.1.label")}</span>
-              </div>
-              <div className="engine-stat">
-                <strong>{t("engine.stat.2.value")}</strong>
-                <span>{t("engine.stat.2.label")}</span>
-              </div>
-              <div className="engine-stat">
-                <strong>{t("engine.stat.3.value")}</strong>
-                <span>{t("engine.stat.3.label")}</span>
-              </div>
+              {engineStats.map((stat) => (
+                <div className="engine-stat" key={stat.label}>
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
+                </div>
+              ))}
             </Reveal>
           </Reveal>
           <Reveal delay={100} className="engine-visual" aria-hidden="true">
@@ -275,11 +255,9 @@ function Engine() {
               <div className="engine-ring engine-ring-1" />
               <div className="engine-ring engine-ring-2" />
               <div className="engine-ring engine-ring-3" />
-              <div className="engine-node node-attention">ATTENTION</div>
-              <div className="engine-node node-story">STORY</div>
-              <div className="engine-node node-amplify">AMPLIFY</div>
-              <div className="engine-node node-convert">CONVERT</div>
-              <div className="engine-node node-grow">GROW</div>
+              {engineNodes.map((node, index) => (
+                <div className={`engine-node ${nodeClasses[index]}`} key={node}>{node}</div>
+              ))}
               <div className="engine-center">
                 <span className="center-label">TG</span>
                 <span className="center-sub">{t("engine.center")}</span>
@@ -293,12 +271,8 @@ function Engine() {
 }
 
 function Insights() {
-  const { t } = useI18n();
-  const posts = [
-    { slug: "attention-economy", title: "The Attention Economy Is Over. Attention Craft Begins.", category: "Strategy", date: "18 AUG 2026" },
-    { slug: "brand-narrative", title: "Your Brand Is Not a Logo. It Is a Living Argument.", category: "Brand", date: "04 AUG 2026" },
-    { slug: "full-funnel", title: "Full-Funnel Is Not a Funnel. It Is a Conversation.", category: "Growth", date: "21 JUL 2026" },
-  ];
+  const { t, r } = useI18n();
+  const { posts, lang } = useContent();
   return (
     <section className="section insights-section" aria-labelledby="insights-heading">
       <div className="container">
@@ -307,19 +281,22 @@ function Insights() {
           <h2 id="insights-heading">{t("insights.title")}</h2>
         </Reveal>
         <div className="insights-list">
-          {posts.map((post, index) => (
-            <Reveal key={post.slug} delay={index * 80 + 100} className="insight-item">
-              <span className="insight-date">{post.date}</span>
-              <div className="insight-content">
-                <small className="insight-category">{post.category}</small>
-                <h3>{post.title}</h3>
-              </div>
-              <Link href={`/insights/${post.slug}`} className="insight-arrow link-arrow" aria-label={`Read ${post.title}`}>
-                {t("insights.read")}
-                <ArrowUpRight size={18} />
-              </Link>
-            </Reveal>
-          ))}
+          {POST_SLUGS.map((slug, index) => {
+            const post = posts[slug];
+            return (
+              <Reveal key={slug} delay={index * 80 + 100} className="insight-item">
+                <span className="insight-date">{formatDate(post.date, lang)}</span>
+                <div className="insight-content">
+                  <small className="insight-category">{r(post.category)}</small>
+                  <h3>{post.title}</h3>
+                </div>
+                <Link href={`/insights/${slug}`} className="insight-arrow link-arrow" aria-label={t("a11y.readArticle", { title: post.title })}>
+                  {t("insights.read")}
+                  <ArrowUpRight size={18} />
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
         <Reveal delay={300} className="insights-cta">
           <Link className="btn btn-text link-arrow" href="/insights">

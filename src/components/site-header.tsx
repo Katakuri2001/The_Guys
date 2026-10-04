@@ -29,12 +29,12 @@ export function SiteHeader() {
       role="banner"
     >
       <div className="header-inner">
-        <Link href="/" className="brand-lockup" aria-label="The Guys home">
+        <Link href="/" className="brand-lockup" aria-label={t("a11y.homeLink")}>
           <span className="brand-mark">TG</span>
-          <span className="brand-wordmark">The Guys</span>
+          <span className="brand-wordmark">{t("brand")}</span>
         </Link>
 
-        <nav className="desktop-nav" aria-label="Primary navigation">
+        <nav className="desktop-nav" aria-label={t("a11y.primaryNav")}>
           {navItems.map((item) => (
             <Link key={item.href} href={item.href} className="nav-link">
               {item.label}
@@ -46,10 +46,10 @@ export function SiteHeader() {
           <button
             type="button"
             className="lang-toggle"
-            aria-label={lang === "en" ? "Switch to Myanmar" : "Switch to English"}
+            aria-label={lang === "en" ? t("a11y.langToMy") : t("a11y.langToEn")}
             onClick={() => setLang(lang === "en" ? "my" : "en")}
           >
-            {t("lang.toggle")}
+            {t("nav.langToggle")}
           </button>
           <Link className="header-cta" href="/#contact">
             {t("nav.cta")}
@@ -57,7 +57,7 @@ export function SiteHeader() {
           <button
             className="mobile-menu-button"
             type="button"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t("a11y.closeMenu") : t("a11y.openMenu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(!mobileOpen)}
           >

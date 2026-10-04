@@ -1,0 +1,395 @@
+{
+  "brand": "The Guys",
+  "a11y": {
+    "homeLink": "The Guys home",
+    "primaryNav": "Primary navigation",
+    "langToMy": "Switch to Myanmar",
+    "langToEn": "Switch to English",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "teamRoles": "Team roles",
+    "readCase": "Read case study: {client}",
+    "readArticle": "Read article: {title}",
+    "methodIndex": "Method index",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "method": "Method",
+    "work": "Work",
+    "insights": "Insights",
+    "contact": "Contact",
+    "cta": "Start a Project",
+    "langToggle": "မြန်မာ"
+  },
+  "hero": {
+    "label": "THE GUYS — CONTENT × MEDIA × GROWTH",
+    "title": {
+      "1": "WE MAKE",
+      "2": "ATTENTION",
+      "3": "MOVE."
+    },
+    "description": "A creative growth agency building brands, content and campaigns people remember.",
+    "ctaPrimary": "Start a Project",
+    "ctaSecondary": "Explore Work",
+    "scroll": "SCROLL",
+    "index": [
+      "ATTENTION",
+      "STORY",
+      "AMPLIFY",
+      "CONVERT",
+      "GROW"
+    ]
+  },
+  "manifesto": {
+    "label": "01 / MANIFESTO",
+    "title": {
+      "1": "ATTENTION",
+      "2": "IS NOT",
+      "3": "THE GOAL."
+    },
+    "lede": "It is the invitation.",
+    "note": {
+      "1": "The market is not short of messages. It is short of meaning. We help ambitious teams find the idea that cuts through, then build the system that lets it travel.",
+      "2": "Every engagement begins with a question: what should the world make of you? From there, we move from signal to story, from story to scale, and from scale to lasting value."
+    }
+  },
+  "method": {
+    "label": "02 / METHOD",
+    "title": {
+      "1": "Five moves.",
+      "2": "One momentum."
+    },
+    "description": "Not a funnel. A living system for making brands matter.",
+    "steps": [
+      {
+        "number": "01",
+        "title": "ATTENTION",
+        "statement": "Make the first second impossible to ignore.",
+        "description": "We find the tension, the truth, and the visual signal that gives people a reason to stop."
+      },
+      {
+        "number": "02",
+        "title": "STORY",
+        "statement": "Turn what you make into what people remember.",
+        "description": "We build a narrative world that gives every message a point of view and every channel a role."
+      },
+      {
+        "number": "03",
+        "title": "AMPLIFY",
+        "statement": "Put the right story in the right rooms.",
+        "description": "We connect paid, organic, creator, and partnership programs into one intelligent distribution engine."
+      },
+      {
+        "number": "04",
+        "title": "CONVERT",
+        "statement": "Make interest feel inevitable.",
+        "description": "We design the moments where curiosity becomes commitment—with clarity, momentum, and trust."
+      },
+      {
+        "number": "05",
+        "title": "GROW",
+        "statement": "See the next move before the market does.",
+        "description": "We turn evidence into action, so every campaign makes the next one sharper."
+      }
+    ]
+  },
+  "services": {
+    "label": "03 / SERVICES",
+    "title": "What We Do",
+    "description": "Senior people. Clear thinking. No theatrical process without a useful outcome.",
+    "link": "Explore",
+    "items": [
+      {
+        "id": "content-marketing",
+        "number": "01",
+        "title": "Content Marketing",
+        "tag": "CONTENT",
+        "description": "Stories people remember. Content systems that build long-term brand attention."
+      },
+      {
+        "id": "paid-media",
+        "number": "02",
+        "title": "Paid Media",
+        "tag": "MEDIA",
+        "description": "Right message. Right audience. Right moment. Performance advertising that scales."
+      },
+      {
+        "id": "social-growth",
+        "number": "03",
+        "title": "Social Growth",
+        "tag": "GROWTH",
+        "description": "Community-driven growth. Organic reach that converts. Culture-first strategy."
+      },
+      {
+        "id": "creative-strategy",
+        "number": "04",
+        "title": "Creative Strategy",
+        "tag": "STRATEGY",
+        "description": "Brand positioning that cuts through. Creative platforms built for attention."
+      },
+      {
+        "id": "growth-intelligence",
+        "number": "05",
+        "title": "Growth Intelligence",
+        "tag": "INTEL",
+        "description": "Data that drives decisions. Measurement frameworks for sustainable growth."
+      }
+    ]
+  },
+  "work": {
+    "label": "04 / WORK",
+    "title": "Selected Work",
+    "description": "Three stories of brands that chose meaning over noise—and built systems to make it last.",
+    "view": "View Case",
+    "all": "View All Work"
+  },
+  "about": {
+    "label": "05 / ABOUT",
+    "title": {
+      "1": "Who are",
+      "2": "the Guys?"
+    },
+    "lede": "The people behind the work.",
+    "note": "A senior team for the work that matters — strategy, story and systems under one editorial direction, from first idea to the campaign that travels.",
+    "roles": [
+      "Strategists",
+      "Designers",
+      "Creators",
+      "Developers",
+      "Problem solvers"
+    ]
+  },
+  "engine": {
+    "label": "06 / OPERATING SYSTEM",
+    "title": {
+      "1": "Strategy is the spark.",
+      "2": "Systems are the engine."
+    },
+    "text": "We do not hand over a deck and disappear. We build the rituals, feedback loops, and creative infrastructure that keep your brand moving after launch.",
+    "center": "GROWTH ENGINE",
+    "nodes": [
+      "ATTENTION",
+      "STORY",
+      "AMPLIFY",
+      "CONVERT",
+      "GROW"
+    ],
+    "stats": [
+      {
+        "value": "5",
+        "label": "moves in the method"
+      },
+      {
+        "value": "1",
+        "label": "connected growth system"
+      },
+      {
+        "value": "∞",
+        "label": "ways to get sharper"
+      }
+    ]
+  },
+  "insights": {
+    "label": "07 / INSIGHTS",
+    "title": "Latest Thinking",
+    "read": "Read",
+    "all": "All Insights"
+  },
+  "contact": {
+    "label": "08 / CONTACT",
+    "title": {
+      "1": "Your Next",
+      "2": "Breakthrough",
+      "3": "Starts With Attention."
+    },
+    "text": "Tell us where you are going. We will bring the signal, the story, and the system to get you there."
+  },
+  "form": {
+    "sentTitle": "Signal received.",
+    "sentBody": "We will be in touch within two business days.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Work email",
+    "emailPlaceholder": "you@company.com",
+    "company": "Company",
+    "companyPlaceholder": "Company or project",
+    "need": "What do you need?",
+    "needDefault": "Select a capability",
+    "message": "Tell us where you are going",
+    "messagePlaceholder": "A little context goes a long way…",
+    "submit": "Send the signal",
+    "sending": "Sending…",
+    "error": "Something interrupted the signal. Please try again."
+  },
+  "footer": {
+    "tagline": "We make attention move.",
+    "explore": "EXPLORE",
+    "services": "SERVICES",
+    "connect": "CONNECT",
+    "work": "Work",
+    "insights": "Insights",
+    "method": "Method",
+    "email": "Email",
+    "instagram": "Instagram",
+    "linkedin": "LinkedIn",
+    "rights": "All rights reserved.",
+    "demo": "DEMO EXPERIENCE / FICTIONAL CASE WORK",
+    "backToTop": "Back to top"
+  },
+  "pages": {
+    "work": {
+      "eyebrow": "SELECTED WORK",
+      "title": {
+        "1": "Proof, not",
+        "2": "promises."
+      },
+      "intro": "Three stories of brands that chose meaning over noise—and built systems to make it last.",
+      "notFound": "Case study not found."
+    },
+    "caseStudy": {
+      "back": "All work",
+      "notFound": "Case study not found.",
+      "eyebrow": "CASE STUDY",
+      "story": "THE STORY",
+      "storyRange": "01 — 04",
+      "challenge": "THE CHALLENGE",
+      "strategy": "THE STRATEGY",
+      "execution": "THE EXECUTION"
+    },
+    "insights": {
+      "eyebrow": "FIELD NOTES / INSIGHTS",
+      "title": {
+        "1": "Ideas with",
+        "2": "some mileage."
+      },
+      "intro": "Strategy, story, and systems for teams building brands that earn attention and compound growth.",
+      "notFound": "Insight not found.",
+      "ctaSmall": "READY FOR A NEW SIGNAL?",
+      "ctaTitle": "Let's make your next move impossible to ignore.",
+      "ctaButton": "Start a conversation"
+    },
+    "notFound": {
+      "deck": "The signal you're looking for doesn't exist.",
+      "back": "Back to home"
+    }
+  },
+  "categories": {
+    "strategy": "Strategy",
+    "brand": "Brand",
+    "growth": "Growth",
+    "content": "Content",
+    "hospitality": "Hospitality",
+    "fintech": "Fintech",
+    "consumer": "Consumer"
+  },
+  "posts": {
+    "attention-economy": {
+      "category": "categories.strategy",
+      "date": "2026-08-18",
+      "title": "The Attention Economy Is Over. Attention Craft Begins.",
+      "excerpt": "Why the next era of marketing belongs to brands that build meaning, not noise.",
+      "body": "Most brands are still optimizing for interruption. The next era rewards the ones that create a point of view worth following. Attention craft is the disciplined practice of making every signal clearer, more useful, and more memorable.\n\nIt begins before the campaign. It starts with the decision about what the brand should make people feel, believe, and do. From there, every channel becomes an instrument rather than an isolated tactic."
+    },
+    "brand-narrative": {
+      "category": "categories.brand",
+      "date": "2026-08-04",
+      "title": "Your Brand Is Not a Logo. It Is a Living Argument.",
+      "excerpt": "The most durable brands are built around a clear argument about the future.",
+      "body": "A logo can be recognized. A brand argument can be remembered. The strongest organizations know what they stand against, what they make possible, and why their work matters now.\n\nThis is where strategy becomes story. Not a slogan, but a coherent way of seeing the world that gives every team a sharper creative brief and every customer a reason to care."
+    },
+    "full-funnel": {
+      "category": "categories.growth",
+      "date": "2026-07-21",
+      "title": "Full-Funnel Is Not a Funnel. It Is a Conversation.",
+      "excerpt": "Design the next best moment, not just the next click.",
+      "body": "A customer does not experience your marketing as a funnel. They experience a sequence of promises. The work is to make each moment feel like the natural next step.\n\nWhen acquisition, activation, and retention share one story, measurement becomes less about defending channels and more about improving the relationship."
+    },
+    "measurement": {
+      "category": "categories.growth",
+      "date": "2026-06-30",
+      "title": "Measurement With Meaning",
+      "excerpt": "Numbers should sharpen the story, not replace it.",
+      "body": "Dashboards are easy to accumulate and hard to act on. Meaningful measurement starts with the decisions a team needs to make, then works backward to the evidence that can change those decisions.\n\nThe Guys pairs quantitative rigor with qualitative context so growth teams can move faster without losing the plot."
+    }
+  },
+  "cases": {
+    "halo-hospitality": {
+      "client": "Halo Hospitality",
+      "title": "A quiet repositioning for a loud category",
+      "category": "categories.hospitality",
+      "metric": "+64%",
+      "label": "direct bookings",
+      "description": "A narrative-led repositioning that turned beautiful properties into a brand people could feel before they ever arrived.",
+      "intro": "A boutique hotel group had beautiful properties and an invisible brand story.",
+      "challenge": "Search demand was growing, but direct bookings were being lost to louder platforms.",
+      "strategy": "We built a narrative around the idea of “the room between places,” then translated it into a restrained identity, editorial system, and high-intent acquisition program.",
+      "execution": "A new site architecture, destination storytelling, paid search rebuild, and lifecycle program launched across three markets.",
+      "metrics": [
+        {
+          "value": "+64%",
+          "label": "direct bookings"
+        },
+        {
+          "value": "2.8×",
+          "label": "branded search"
+        },
+        {
+          "value": "+21%",
+          "label": "booking value"
+        }
+      ]
+    },
+    "arc-finance": {
+      "client": "Arc Finance",
+      "title": "Turning a complex product into a clear invitation",
+      "category": "categories.fintech",
+      "metric": "3.4×",
+      "label": "organic intent traffic",
+      "description": "A clearer story, a sharper demand engine, and a conversion experience built around control without friction.",
+      "intro": "A B2B finance platform had strong technology and a category explanation that only insiders understood.",
+      "challenge": "The product was powerful, but the promise was hidden behind industry language.",
+      "strategy": "We found the human tension beneath the product—control without friction—and made it the organizing idea for the brand and demand engine.",
+      "execution": "A modular story system, executive content program, conversion-focused website, and account-based paid media program.",
+      "metrics": [
+        {
+          "value": "+118%",
+          "label": "qualified pipeline"
+        },
+        {
+          "value": "3.4×",
+          "label": "organic intent traffic"
+        },
+        {
+          "value": "−17%",
+          "label": "sales-cycle time"
+        }
+      ]
+    },
+    "nova-living": {
+      "client": "Nova Living",
+      "title": "A launch that felt inevitable",
+      "category": "categories.consumer",
+      "metric": "42k",
+      "label": "people in the waitlist",
+      "description": "A ritual-led launch that made a new sustainable home brand feel familiar before it was available.",
+      "intro": "A sustainable home brand needed to enter a crowded market without discounting its values.",
+      "challenge": "The category was crowded with claims, but no one had made sustainability feel like a better ritual.",
+      "strategy": "We positioned the launch around “better rituals,” pairing tactile product storytelling with a creator network and a carefully sequenced waitlist.",
+      "execution": "Film, editorial commerce, creator partnerships, lifecycle email, and a measurement model followed the full path from curiosity to purchase.",
+      "metrics": [
+        {
+          "value": "42k",
+          "label": "waitlist"
+        },
+        {
+          "value": "+38%",
+          "label": "revenue forecast"
+        },
+        {
+          "value": "29%",
+          "label": "creator purchases"
+        }
+      ]
+    }
+  }
+}
