@@ -1,5 +1,10 @@
 {
   "brand": "The Guys",
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "a11y": {
     "homeLink": "The Guys home",
     "primaryNav": "Primary navigation",
@@ -11,7 +16,14 @@
     "readCase": "Read case study: {client}",
     "readArticle": "Read article: {title}",
     "methodIndex": "Method index",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "backHome": "The Guys — back home",
+    "expandNav": "Expand navigation",
+    "collapseNav": "Collapse navigation",
+    "allSections": "All sections",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "language": "Language"
   },
   "nav": {
     "method": "Method",
@@ -22,15 +34,15 @@
     "langToggle": "မြန်မာ"
   },
   "hero": {
-    "label": "THE GUYS — CONTENT × MEDIA × GROWTH",
+    "label": "THE GUYS — MARKETING AGENCY",
     "title": {
-      "1": "WE MAKE",
-      "2": "ATTENTION",
-      "3": "MOVE."
+      "1": "TIRED OF",
+      "2": "GETTING GHOSTED",
+      "3": "BY LEADS?"
     },
-    "description": "A creative growth agency building brands, content and campaigns people remember.",
+    "description": "A full-service digital marketing agency that helps brands scale through performance-driven marketing, creative content, and high-converting growth strategies. We bridge the gap between brand identity and measurable revenue—delivering campaign architectures that turn cold audiences into loyal customers.",
     "ctaPrimary": "Start a Project",
-    "ctaSecondary": "Explore Work",
+    "ctaSecondary": "View Work",
     "scroll": "SCROLL",
     "index": [
       "ATTENTION",
@@ -43,130 +55,148 @@
   "manifesto": {
     "label": "01 / MANIFESTO",
     "title": {
-      "1": "ATTENTION",
-      "2": "IS NOT",
-      "3": "THE GOAL."
+      "1": "WE DON'T",
+      "2": "CHASE",
+      "3": "LIKES."
     },
-    "lede": "It is the invitation.",
+    "lede": "We generate pipeline and revenue.",
     "note": {
-      "1": "The market is not short of messages. It is short of meaning. We help ambitious teams find the idea that cuts through, then build the system that lets it travel.",
-      "2": "Every engagement begins with a question: what should the world make of you? From there, we move from signal to story, from story to scale, and from scale to lasting value."
+      "1": "We don't chase 'likes' and 'impressions.' We generate pipeline and revenue.",
+      "2": "Every campaign is built to generate real and measurable results for every client."
     }
   },
   "method": {
-    "label": "02 / METHOD",
+    "label": "02 / APPROACH",
     "title": {
-      "1": "Five moves.",
-      "2": "One momentum."
+      "1": "POTENTIAL",
+      "2": "PIPELINE REVENUE"
     },
-    "description": "Not a funnel. A living system for making brands matter.",
+    "description": "From signal to scale—every campaign architecture built to convert.",
     "steps": [
       {
         "number": "01",
-        "title": "ATTENTION",
-        "statement": "Make the first second impossible to ignore.",
-        "description": "We find the tension, the truth, and the visual signal that gives people a reason to stop."
+        "title": "DIAGNOSE",
+        "statement": "Establish what is actually wrong before spending anything.",
+        "description": "Business problem analysis, market and competitor research, objective clarification, offer assessment."
       },
       {
         "number": "02",
-        "title": "STORY",
-        "statement": "Turn what you make into what people remember.",
-        "description": "We build a narrative world that gives every message a point of view and every channel a role."
+        "title": "STRATEGIZE",
+        "statement": "Decide who the campaign is for and what it has to change.",
+        "description": "Audience and competitor research, positioning and messaging, content pillars development, campaign structuring."
       },
       {
         "number": "03",
-        "title": "AMPLIFY",
-        "statement": "Put the right story in the right rooms.",
-        "description": "We connect paid, organic, creator, and partnership programs into one intelligent distribution engine."
+        "title": "PLAN",
+        "statement": "Turn strategy into media, creative, and budget decisions.",
+        "description": "Creative direction, media planning, channel mix, budget allocation, measurement framework."
       },
       {
         "number": "04",
-        "title": "CONVERT",
-        "statement": "Make interest feel inevitable.",
-        "description": "We design the moments where curiosity becomes commitment—with clarity, momentum, and trust."
-      },
-      {
-        "number": "05",
-        "title": "GROW",
-        "statement": "See the next move before the market does.",
-        "description": "We turn evidence into action, so every campaign makes the next one sharper."
+        "title": "OPTIMIZE",
+        "statement": "Read performance, find the opportunity, iterate.",
+        "description": "Performance monitoring, opportunity identification, data-informed decisions, continuous improvement."
       }
     ]
   },
   "services": {
     "label": "03 / SERVICES",
-    "title": "What We Do",
-    "description": "Senior people. Clear thinking. No theatrical process without a useful outcome.",
+    "title": "Creative · Strategic · Digital",
+    "description": "We are a full-service digital agency delivering creative strategy, content production, and performance marketing. Every campaign is built to generate real and measurable results for every client.",
     "link": "Explore",
     "items": [
       {
         "id": "content-marketing",
         "number": "01",
-        "title": "Content Marketing",
+        "title": "Content Marketing & Creative Production",
         "tag": "CONTENT",
-        "description": "Stories people remember. Content systems that build long-term brand attention."
+        "description": "Content marketing builds customer trust and drives profitable sales by consistently sharing valuable, visual, targeted content instead of traditional ads."
+      },
+      {
+        "id": "branding-strategy",
+        "number": "02",
+        "title": "Branding & Strategy",
+        "tag": "STRATEGY",
+        "description": "Provides the master growth blueprint that transforms generic offerings into memorable market leaders by defining brand core identity, positioning, and messaging to build trust and drive long-term revenue."
       },
       {
         "id": "paid-media",
-        "number": "02",
-        "title": "Paid Media",
-        "tag": "MEDIA",
-        "description": "Right message. Right audience. Right moment. Performance advertising that scales."
-      },
-      {
-        "id": "social-growth",
         "number": "03",
-        "title": "Social Growth",
-        "tag": "GROWTH",
-        "description": "Community-driven growth. Organic reach that converts. Culture-first strategy."
+        "title": "Digital Marketing (Paid Ads & Campaigns)",
+        "tag": "MEDIA",
+        "description": "Digital marketing at Social Platforms—Facebook, TikTok, Viber—accelerates sales growth by replacing guesswork with targeted, measurable strategies that attract high-intent buyers, guide them through a sales funnel, and continually optimize conversion rates."
       },
       {
-        "id": "creative-strategy",
+        "id": "event-activation",
         "number": "04",
-        "title": "Creative Strategy",
-        "tag": "STRATEGY",
-        "description": "Brand positioning that cuts through. Creative platforms built for attention."
+        "title": "Event Brand Activation",
+        "tag": "EVENT",
+        "description": "Craft immersive environments and cohesive touchpoints that align every detail with your core identity, turning gatherings into memorable experiences that drive long-term brand recall and loyalty."
       },
       {
-        "id": "growth-intelligence",
+        "id": "web-development",
         "number": "05",
-        "title": "Growth Intelligence",
-        "tag": "INTEL",
-        "description": "Data that drives decisions. Measurement frameworks for sustainable growth."
+        "title": "Web Design & App Development",
+        "tag": "WEB",
+        "description": "We build high-converting websites and mobile apps designed to elevate your brand, engage customers, and turn digital traffic into measurable revenue."
+      },
+      {
+        "id": "viber-services",
+        "number": "06",
+        "title": "Viber Business Services",
+        "tag": "VIBER",
+        "description": "Viber's ecosystem of business solutions provides brands with a complete suite for customer engagement and advertising: Viber Business Messaging, Viber Gems, Viber Ads, Viber Bot, Viber Stickers & Viber Lens."
+      },
+      {
+        "id": "programmatic-ads",
+        "number": "07",
+        "title": "Programmatic Ads",
+        "tag": "PROGRAMMATIC",
+        "description": "Programmatic ads services automate digital ad buying through data-driven software and real-time bidding across display, video, CTV, and mobile channels. Leveraging user demographics and behavioral targeting to streamline media placement, optimize dynamic creatives, and maximize ROAS in real time."
+      },
+      {
+        "id": "analytics",
+        "number": "08",
+        "title": "Analytics & Performance Optimization",
+        "tag": "ANALYTICS",
+        "description": "Business Overview Analytical Dashboard service unifies cross-departmental data into a real-time executive visual interface, providing leadership with immediate visibility into financial, sales, marketing, and operational performance to drive data-informed decisions, mitigate risk, and accelerate growth."
       }
     ]
   },
   "work": {
     "label": "04 / WORK",
     "title": "Selected Work",
-    "description": "Three stories of brands that chose meaning over noise—and built systems to make it last.",
+    "description": "Case studies and campaign work. Figures and results are reported as prepared for presentation.",
     "view": "View Case",
     "all": "View All Work"
   },
   "about": {
     "label": "05 / ABOUT",
     "title": {
-      "1": "Who are",
-      "2": "the Guys?"
+      "1": "Full-Service",
+      "2": "Digital Agency"
     },
-    "lede": "The people behind the work.",
-    "note": "A senior team for the work that matters — strategy, story and systems under one editorial direction, from first idea to the campaign that travels.",
+    "lede": "A full-service digital marketing agency that helps brands scale.",
+    "note": "We help brands scale through performance-driven marketing, creative content, and high-converting growth strategies. We bridge the gap between brand identity and measurable revenue—delivering campaign architectures that turn cold audiences into loyal customers.",
     "roles": [
-      "Strategists",
-      "Designers",
-      "Creators",
-      "Developers",
-      "Problem solvers"
+      "Creative Strategy",
+      "Content Production",
+      "Performance Marketing",
+      "Web Design & App Development",
+      "Branding & Strategy",
+      "Viber Business Services",
+      "Programmatic Ads",
+      "Analytics & Optimization"
     ]
   },
   "engine": {
     "label": "06 / OPERATING SYSTEM",
     "title": {
-      "1": "Strategy is the spark.",
-      "2": "Systems are the engine."
+      "1": "End-to-End",
+      "2": "Execution"
     },
-    "text": "We do not hand over a deck and disappear. We build the rituals, feedback loops, and creative infrastructure that keep your brand moving after launch.",
-    "center": "GROWTH ENGINE",
+    "text": "Full-service end-to-end digital marketing execution, including strategy (Campaign Plan), scheduling (Content Calendar), creative development (Video Scripts & Concepts), post-production (Video Editing), and paid media management (Boosting & Ads). Agency manages campaign setup, targeting, and optimization, while the client pays the direct ad spend budget to the platforms.",
+    "center": "MARKETING AGENCY",
     "nodes": [
       "ATTENTION",
       "STORY",
@@ -176,16 +206,16 @@
     ],
     "stats": [
       {
-        "value": "5",
-        "label": "moves in the method"
+        "value": "80%",
+        "label": "buyers research online"
       },
       {
-        "value": "1",
-        "label": "connected growth system"
+        "value": "6",
+        "label": "service capabilities"
       },
       {
         "value": "∞",
-        "label": "ways to get sharper"
+        "label": "campaign architectures"
       }
     ]
   },
@@ -198,11 +228,15 @@
   "contact": {
     "label": "08 / CONTACT",
     "title": {
-      "1": "Your Next",
-      "2": "Breakthrough",
-      "3": "Starts With Attention."
+      "1": "TIRED OF",
+      "2": "GETTING GHOSTED",
+      "3": "BY LEADS?"
     },
-    "text": "Tell us where you are going. We will bring the signal, the story, and the system to get you there."
+    "text": "Let's talk about the campaign. Available for freelance projects and collaborations.",
+    "phone": "09 670806672",
+    "email": "hello@theguys.studio",
+    "callLabel": "Call",
+    "emailLabel": "Email"
   },
   "form": {
     "sentTitle": "Signal received.",
@@ -215,15 +249,15 @@
     "companyPlaceholder": "Company or project",
     "need": "What do you need?",
     "needDefault": "Select a capability",
-    "message": "Tell us where you are going",
+    "message": "Tell us about your campaign",
     "messagePlaceholder": "A little context goes a long way…",
     "submit": "Send the signal",
+    "sendAnother": "Send another",
     "sending": "Sending…",
     "error": "Something interrupted the signal. Please try again."
   },
   "footer": {
-    "tagline": "We make attention move.",
-    "explore": "EXPLORE",
+    "tagline": "The Guys Marketing Agency",
     "services": "SERVICES",
     "connect": "CONNECT",
     "work": "Work",
@@ -233,17 +267,19 @@
     "instagram": "Instagram",
     "linkedin": "LinkedIn",
     "rights": "All rights reserved.",
-    "demo": "DEMO EXPERIENCE / FICTIONAL CASE WORK",
-    "backToTop": "Back to top"
+    "demo": "DEMO EXPERIENCE / PRESENTATION MATERIAL",
+    "backToTop": "Back to top",
+    "disclaimer": "Agency guarantees operational inputs, quality standards, and compliance rather than fixed commercial outcomes like sales or viral performance.",
+    "explore": "EXPLORE"
   },
   "pages": {
     "work": {
       "eyebrow": "SELECTED WORK",
       "title": {
-        "1": "Proof, not",
-        "2": "promises."
+        "1": "CASE STUDIES",
+        "2": "CAMPAIGN WORK"
       },
-      "intro": "Three stories of brands that chose meaning over noise—and built systems to make it last.",
+      "intro": "Campaign work and case studies. Figures and results are reported as prepared for presentation.",
       "notFound": "Case study not found."
     },
     "caseStudy": {
@@ -259,8 +295,8 @@
     "insights": {
       "eyebrow": "FIELD NOTES / INSIGHTS",
       "title": {
-        "1": "Ideas with",
-        "2": "some mileage."
+        "1": "Latest",
+        "2": "Thinking"
       },
       "intro": "Strategy, story, and systems for teams building brands that earn attention and compound growth.",
       "notFound": "Insight not found.",
@@ -280,7 +316,9 @@
     "content": "Content",
     "hospitality": "Hospitality",
     "fintech": "Fintech",
-    "consumer": "Consumer"
+    "consumer": "Consumer",
+    "social": "Social",
+    "ecommerce": "Ecommerce"
   },
   "posts": {
     "attention-economy": {
@@ -313,82 +351,121 @@
     }
   },
   "cases": {
-    "halo-hospitality": {
-      "client": "Halo Hospitality",
-      "title": "A quiet repositioning for a loud category",
-      "category": "categories.hospitality",
-      "metric": "+64%",
-      "label": "direct bookings",
-      "description": "A narrative-led repositioning that turned beautiful properties into a brand people could feel before they ever arrived.",
-      "intro": "A boutique hotel group had beautiful properties and an invisible brand story.",
-      "challenge": "Search demand was growing, but direct bookings were being lost to louder platforms.",
-      "strategy": "We built a narrative around the idea of “the room between places,” then translated it into a restrained identity, editorial system, and high-intent acquisition program.",
-      "execution": "A new site architecture, destination storytelling, paid search rebuild, and lifecycle program launched across three markets.",
-      "metrics": [
-        {
-          "value": "+64%",
-          "label": "direct bookings"
-        },
-        {
-          "value": "2.8×",
-          "label": "branded search"
-        },
-        {
-          "value": "+21%",
-          "label": "booking value"
-        }
+    "social-page-visuals": {
+      "client": "Social Page Visuals",
+      "title": "Social Page Visuals",
+      "category": "categories.content",
+      "metric": "—",
+      "label": "Case study",
+      "description": "Campaign visuals and social page design.",
+      "intro": "Campaign visual production for social page presence.",
+      "challenge": "Building a cohesive visual identity across social channels.",
+      "strategy": "Consistent visual language applied across all social touchpoints.",
+      "execution": "Design production and social page deployment.",
+      "metrics": []
+    },
+    "performance": {
+      "client": "Performance",
+      "title": "Performance",
+      "category": "categories.growth",
+      "metric": "—",
+      "label": "Case study",
+      "description": "Performance marketing campaign.",
+      "intro": "Performance-driven marketing campaign execution.",
+      "challenge": "Driving measurable pipeline from paid channels.",
+      "strategy": "Full-funnel acquisition engine with data-driven optimization.",
+      "execution": "Paid media setup, targeting, and ongoing optimization.",
+      "metrics": []
+    },
+    "premium-kvs": {
+      "client": "Premium KVs",
+      "title": "Premium KVs",
+      "category": "categories.brand",
+      "metric": "—",
+      "label": "Case study",
+      "description": "Premium key visual material production.",
+      "intro": "Premium key visual (KV) material for campaign launch.",
+      "challenge": "Creating distinctive campaign visuals that cut through.",
+      "strategy": "Editorial art direction with distinctive brand expression.",
+      "execution": "Key visual production across campaign touchpoints.",
+      "metrics": []
+    }
+  },
+  "packages": {
+    "label": "Commercial Offers",
+    "intro": "Campaign packages built around real deliverables. Figures and results are reported as prepared for presentation.",
+    "premium": {
+      "name": "Premium Package",
+      "price": "2,650,000 MMK",
+      "items": [
+        "3~5 Mins Commercial Video (2 Pcs)",
+        "30 Sec~1 Min Reels (5 Pcs)",
+        "Creative Content Post (4 Pcs)",
+        "Talent Management (2~4 Pax)",
+        "Ads Management ($40 USD)",
+        "Content Calendar & Digital Reports",
+        "Production Team Management",
+        "Project Management (1 Platform)"
       ]
     },
-    "arc-finance": {
-      "client": "Arc Finance",
-      "title": "Turning a complex product into a clear invitation",
-      "category": "categories.fintech",
-      "metric": "3.4×",
-      "label": "organic intent traffic",
-      "description": "A clearer story, a sharper demand engine, and a conversion experience built around control without friction.",
-      "intro": "A B2B finance platform had strong technology and a category explanation that only insiders understood.",
-      "challenge": "The product was powerful, but the promise was hidden behind industry language.",
-      "strategy": "We found the human tension beneath the product—control without friction—and made it the organizing idea for the brand and demand engine.",
-      "execution": "A modular story system, executive content program, conversion-focused website, and account-based paid media program.",
-      "metrics": [
-        {
-          "value": "+118%",
-          "label": "qualified pipeline"
-        },
-        {
-          "value": "3.4×",
-          "label": "organic intent traffic"
-        },
-        {
-          "value": "−17%",
-          "label": "sales-cycle time"
-        }
+    "classic": {
+      "name": "Classic Package",
+      "price": "1,999,000 MMK",
+      "items": [
+        "3~5 Mins Commercial Video (1 Pc)",
+        "30 Sec~1 Min Reels (5 Pcs)",
+        "Creative Content Post (4 Pcs)",
+        "Talent Management (2 Pax)",
+        "Ads Management ($30 USD)",
+        "Content Calendar & Digital Reports",
+        "Production Team Management",
+        "Project Management (1 Platform)"
       ]
     },
-    "nova-living": {
-      "client": "Nova Living",
-      "title": "A launch that felt inevitable",
-      "category": "categories.consumer",
-      "metric": "42k",
-      "label": "people in the waitlist",
-      "description": "A ritual-led launch that made a new sustainable home brand feel familiar before it was available.",
-      "intro": "A sustainable home brand needed to enter a crowded market without discounting its values.",
-      "challenge": "The category was crowded with claims, but no one had made sustainability feel like a better ritual.",
-      "strategy": "We positioned the launch around “better rituals,” pairing tactile product storytelling with a creator network and a carefully sequenced waitlist.",
-      "execution": "Film, editorial commerce, creator partnerships, lifecycle email, and a measurement model followed the full path from curiosity to purchase.",
-      "metrics": [
-        {
-          "value": "42k",
-          "label": "waitlist"
-        },
-        {
-          "value": "+38%",
-          "label": "revenue forecast"
-        },
-        {
-          "value": "29%",
-          "label": "creator purchases"
-        }
+    "standard": {
+      "name": "Standard Package",
+      "price": "1,440,000 MMK",
+      "items": [
+        "30 Sec~1 Min Reels (5 Pcs)",
+        "Creative Content Post (4 Pcs)",
+        "Talent Management (1~2 Pax)",
+        "Ads Management ($20 USD)",
+        "Content Calendar & Digital Reports",
+        "Production Team Management",
+        "Project Management (1 Platform)"
+      ]
+    },
+    "friendi": {
+      "name": "Friendi Package",
+      "price": "650,000 MMK",
+      "items": [
+        "Creative Content Post (12 Pcs)",
+        "Ads Management ($20 USD)",
+        "Content Calendar & Digital Reports",
+        "Production Team Management",
+        "Project Management (1 Platform)"
+      ]
+    },
+    "social": {
+      "name": "Social Package",
+      "price": "460,000 MMK",
+      "items": [
+        "Creative Content Post (8 Pcs)",
+        "Ads Management ($10 USD)",
+        "Content Calendar & Digital Reports",
+        "Production Team Management",
+        "Project Management (1 Platform)"
+      ]
+    },
+    "starter": {
+      "name": "Starter Package",
+      "price": "200,000 MMK",
+      "items": [
+        "Creative Content Post (4 Pcs)",
+        "Ads Management ($10 USD)",
+        "Content Calendar & Digital Reports",
+        "Production Team Management",
+        "Project Management (1 Platform)"
       ]
     }
   }

@@ -1,20 +1,39 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { useContent, useI18n } from "@/lib/i18n";
+import { useActiveServices } from "@/lib/use-cms";
 
 export function Footer() {
   const { t } = useI18n();
   const { serviceItems } = useContent();
-  const serviceLinks = serviceItems.slice(0, 3);
+  const { services: cmsServices, loaded } = useActiveServices();
+  /* Mirror the homepage services list: CMS first, locale dictionary as the
+     never-blank fallback. Both share {id, number, title, tag, description}. */
+  const items = loaded && cmsServices.length > 0 ? cmsServices : serviceItems;
+  const serviceLinks = items.slice(0, 3);
+  const pathname = usePathname();
+
+  /* The admin CMS has its own chrome; the marketing footer must not render
+     underneath it. */
+  if (pathname?.startsWith("/admin")) return null;
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand">
           <Link href="/" className="brand-lockup" aria-label={t("a11y.homeLink")}>
-            <span className="brand-mark">TG</span>
-            <span className="brand-wordmark">{t("brand")}</span>
+            <img
+              src="/images/the-guys-logo.png"
+              alt="The Guys — Marketing Agency"
+              width={120}
+              height={28}
+              loading="lazy"
+              decoding="async"
+              className="brand-logo"
+              draggable={false}
+            />
           </Link>
           <p className="footer-tagline">{t("footer.tagline")}</p>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import en from "@/locales/en.json";
 import my from "@/locales/my.json";
 
@@ -88,6 +88,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     document.documentElement.dataset.lang = lang;
   }, [lang]);
 
+  /* Persist as well as set — exposing the raw state setter meant the choice
+     was never written to storage, so a reload always fell back to English. */
+  const setLang = useCallback((next: Lang) => {
+    setLangState(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* private mode / storage disabled — the language still switches */
+    }
+  }, []);
+
   const value = useMemo<I18nContextValue>(() => {
     const d = dictionaries[lang];
 
@@ -110,8 +121,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       return typeof current === "string" ? current : ref;
     }
 
-    return { lang, setLang: setLangState, t, r, d };
-  }, [lang]);
+    return { lang, setLang, t, r, d };
+  }, [lang, setLang]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

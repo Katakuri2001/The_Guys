@@ -24,6 +24,8 @@ export const postInputSchema = z.object({
   seoTitle: z.string().trim().min(10).max(80),
   seoDescription: z.string().trim().min(20).max(180),
   status: z.enum(["draft", "published", "archived"]),
+  featured: z.boolean().default(false),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
   publishedAt: z.string().datetime().optional().or(z.literal("")),
 });
 
@@ -36,9 +38,13 @@ export const caseStudyInputSchema = z.object({
   strategy: z.string().trim().min(40).max(5000),
   execution: z.string().trim().min(40).max(5000),
   results: z.string().trim().min(40).max(5000),
-  testimonial: z.string().trim().min(20).max(2000),
+  /* A testimonial is optional: concept/demo case studies deliberately ship
+     without one, and the field must never be filled with invented client
+     praise. Non-empty quotes still carry the minimum length guard. */
+  testimonial: z.union([z.string().trim().min(20).max(2000), z.literal("")]).default(""),
   coverMediaId: z.string().trim().min(1).optional().or(z.literal("")),
   featured: z.boolean().default(false),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
   status: z.enum(["draft", "published", "archived"]),
   publishedAt: z.string().datetime().optional().or(z.literal("")),
   metrics: z.array(z.object({
@@ -47,8 +53,30 @@ export const caseStudyInputSchema = z.object({
   })).max(8).default([]),
 });
 
+export const packageInputSchema = z.object({
+  slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens."),
+  name: z.string().trim().min(2).max(80),
+  priceMmk: z.number().int().min(0).max(1000000000),
+  priceLabel: z.string().trim().min(1).max(40),
+  items: z.array(z.string().trim().min(1).max(160)).min(1).max(20),
+  featured: z.boolean().default(false),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
+  isActive: z.boolean().default(true),
+});
+
 export const mediaUploadSchema = z.object({
   altText: z.string().trim().max(300).optional().default(""),
+});
+
+export const serviceInputSchema = z.object({
+  slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers, and hyphens."),
+  name: z.string().trim().min(2).max(120),
+  tagline: z.string().trim().min(2).max(200),
+  description: z.string().trim().min(10).max(2000),
+  icon: z.string().trim().min(1).max(40).default("spark"),
+  accent: z.string().trim().min(1).max(20).default("#c88e55"),
+  sortOrder: z.number().int().min(0).max(10000).default(0),
+  isActive: z.boolean().default(true),
 });
 
 export function validationIssues(error: z.ZodError) {

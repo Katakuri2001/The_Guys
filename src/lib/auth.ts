@@ -55,10 +55,13 @@ export async function getUserFromToken(token: string | undefined): Promise<Sessi
   return { ...mapUser(row), sessionId: "" };
 }
 
-export async function deleteSession(token: string | undefined): Promise<void> {
-  if (!token) return;
+export async function deleteSession(token: string | undefined): Promise<string | null> {
+  if (!token) return null;
   const tokenHash = await hashToken(token);
-  await (await getDb()).prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
+  const db = await getDb();
+  const row = await db.prepare("SELECT user_id FROM sessions WHERE token_hash = ?").bind(tokenHash).first<{ user_id: string }>();
+  await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
+  return row?.user_id ?? null;
 }
 
 export function sessionCookieOptions(maxAge?: number) {

@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, DM_Serif_Display, Noto_Sans_Myanmar } from "next/font/google";
+import { Bodoni_Moda, Jost, Noto_Sans_Myanmar } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/app/globals.css";
 import { siteMetadata } from "@/lib/seo";
-import { SiteHeader } from "@/components/site-header";
+import { SiteSidebar } from "@/components/site-sidebar";
 import { Footer } from "@/components/footer";
 import { SkipLink } from "@/components/skip-link";
 import { LanguageProvider } from "@/lib/i18n";
 
-const spaceGrotesk = Space_Grotesk({
+const bodoniModa = Bodoni_Moda({
   subsets: ["latin"],
   variable: "--font-display",
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   preload: true,
 });
 
-const dmSerifDisplay = DM_Serif_Display({
-  weight: "400",
+const jost = Jost({
   subsets: ["latin"],
-  variable: "--font-editorial",
+  variable: "--font-ui",
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
   preload: true,
 });
@@ -36,11 +37,11 @@ export const metadata: Metadata = siteMetadata;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${dmSerifDisplay.variable} ${notoSansMyanmar.variable} scroll-smooth`}>
-      <body className={`${spaceGrotesk.className} ${dmSerifDisplay.className}`}>
+    <html lang="en" className={`${bodoniModa.variable} ${jost.variable} ${notoSansMyanmar.variable} scroll-smooth`}>
+      <body className={`${bodoniModa.className} ${jost.className}`}>
         <LanguageProvider>
           <SkipLink />
-          <SiteHeader />
+          <SiteSidebar />
           <main id="main-content" tabIndex={-1}>{children}</main>
           <Footer />
         </LanguageProvider>

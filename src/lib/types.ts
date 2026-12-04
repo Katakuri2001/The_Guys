@@ -59,6 +59,8 @@ export interface Post {
   coverMediaId?: ID;
   cover?: Media | null;
   status: Status;
+  featured: boolean;
+  sortOrder: number;
   seoTitle: string;
   seoDescription: string;
   publishedAt?: string;
@@ -88,9 +90,24 @@ export interface CaseStudy {
   coverMediaId?: ID;
   cover?: Media | null;
   featured: boolean;
+  sortOrder: number;
   status: Status;
   metrics: CaseStudyMetric[];
   publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Package {
+  id: ID;
+  slug: string;
+  name: string;
+  priceMmk: number;
+  priceLabel: string;
+  items: string[];
+  featured: boolean;
+  sortOrder: number;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -181,5 +198,11 @@ export interface DashboardOverview {
   caseStudies: number;
   leads: number;
   publishedCaseStudies: number;
+  /* Homepage curation + catalogue sizes, so the dashboard reflects what the
+     public site is actually showing. */
+  featuredPosts: number;
+  featuredCases: number;
+  activePackages: number;
+  activeServices: number;
   recentActivity: ActivityLog[];
 }

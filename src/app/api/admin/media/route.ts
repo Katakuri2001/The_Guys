@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { recordActivity } from "@/lib/audit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { errorResponse, json } from "@/lib/http";
 import { requireAdmin, assertMutationOrigin } from "@/lib/admin";
@@ -7,8 +8,22 @@ export async function GET() {
   const user = await requireAdmin();
   if (!user) return errorResponse("UNAUTHORIZED", "Authentication is required.", 401);
   const db = await getDb();
-  const result = await db.prepare("SELECT * FROM media ORDER BY created_at DESC").all<Record<string, unknown>>();
-  return json(result.results);
+  /* Explicit column list + camelCase mapping: the admin media page reads
+     MediaItem fields (originalName, mimeType, altText, createdAt) and must
+     never see internal r2_key storage details. */
+  const result = await db.prepare(
+    "SELECT id, filename, original_name, mime_type, size, url, alt_text, created_at FROM media ORDER BY created_at DESC",
+  ).all<{ id: string; filename: string; original_name: string; mime_type: string; size: number; url: string; alt_text: string; created_at: string }>();
+  return json(result.results.map((row) => ({
+    id: row.id,
+    filename: row.filename,
+    originalName: row.original_name,
+    mimeType: row.mime_type,
+    size: row.size,
+    url: row.url,
+    altText: row.alt_text,
+    createdAt: row.created_at,
+  })));
 }
 
 export async function POST(request: Request) {
@@ -31,6 +46,7 @@ export async function POST(request: Request) {
   await db.prepare("INSERT INTO media (id,filename,original_name,mime_type,size,r2_key,url,alt_text,created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(id, safeName, file.name, file.type, file.size, key, `/api/media/${encodeURIComponent(key)}`, "", new Date().toISOString())
     .run();
+  await recordActivity(db, { actorUserId: user.id, action: "media.upload", entityType: "media", entityId: id, metadata: { mimeType: file.type, size: file.size } });
   return json({ id, url: `/api/media/${encodeURIComponent(key)}` }, 201);
 }
 

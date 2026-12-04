@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { recordActivity } from "@/lib/audit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { requireAdmin } from "@/lib/admin";
 import { errorResponse, json } from "@/lib/http";
@@ -14,6 +15,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     await env.MEDIA_BUCKET.delete(String(row.r2_key));
   }
   await db.prepare("DELETE FROM media WHERE id = ?").bind(id).run();
+  await recordActivity(db, { actorUserId: user.id, action: "media.delete", entityType: "media", entityId: id });
   return json({ id });
 }
 

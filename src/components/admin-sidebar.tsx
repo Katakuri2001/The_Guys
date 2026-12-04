@@ -1,0 +1,164 @@
+"use client";
+
+import { useCallback, useSyncExternalStore, type ComponentType } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ChevronLeft,
+  ChevronRight,
+  LayoutDashboard,
+  FileText,
+  FolderOpen,
+  Package as PackageIcon,
+  Layers as LayersIcon,
+  Image as ImageIcon,
+  Send,
+  LogOut,
+  type LucideProps,
+} from "lucide-react";
+
+/* ---------------------------------------------------------------------------
+   Collapse preference — read via useSyncExternalStore so the server snapshot
+   is used during hydration and the stored value applies immediately after.
+   No hydration mismatch, no setState-in-effect.
+   --------------------------------------------------------------------------- */
+const STORAGE_KEY = "theguys-admin-sidebar";
+const RAIL_EVENT = "theguys-admin-rail-change";
+
+function readExpanded(): boolean {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === null ? true : stored === "expanded";
+  } catch {
+    return true;
+  }
+}
+
+function subscribeExpanded(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(RAIL_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(RAIL_EVENT, onChange);
+  };
+}
+
+function writeExpanded(expanded: boolean) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, expanded ? "expanded" : "collapsed");
+  } catch {
+    /* storage unavailable — the preference simply will not persist */
+  }
+  window.dispatchEvent(new Event(RAIL_EVENT));
+}
+
+const ADMIN_NAV_ITEMS = [
+  { href: "/admin", label: "Dashboard", icon: "layout" },
+  { href: "/admin/content", label: "Posts", icon: "book" },
+  { href: "/admin/case-studies", label: "Case Studies", icon: "file" },
+  { href: "/admin/packages", label: "Packages", icon: "package" },
+  { href: "/admin/services", label: "Services", icon: "layers" },
+  { href: "/admin/media", label: "Media", icon: "image" },
+  { href: "/admin/leads", label: "Leads", icon: "send" },
+] as const;
+
+type AdminIconName = "layout" | "book" | "file" | "package" | "layers" | "image" | "send";
+
+const ADMIN_ICON_MAP: Record<AdminIconName, ComponentType<LucideProps>> = {
+  layout: LayoutDashboard,
+  book: FileText,
+  file: FolderOpen,
+  package: PackageIcon,
+  layers: LayersIcon,
+  image: ImageIcon,
+  send: Send,
+};
+
+function AdminSidebarIcon({ name }: { name: AdminIconName }) {
+  const Icon = ADMIN_ICON_MAP[name];
+  return <Icon size={16} strokeWidth={1.5} aria-hidden="true" />;
+}
+
+export function AdminSidebar({
+  onLogout,
+  open = false,
+  onNavigate,
+}: {
+  onLogout: () => void;
+  open?: boolean;
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+  const expanded = useSyncExternalStore(subscribeExpanded, readExpanded, () => true);
+
+  const toggle = useCallback(() => {
+    writeExpanded(!expanded);
+  }, [expanded]);
+
+  return (
+    <aside
+      className={`admin-rail ${expanded ? "" : "is-collapsed"} ${open ? "is-open" : ""}`}
+      aria-label="Admin navigation"
+    >
+      <button
+        type="button"
+        className="admin-rail-toggle"
+        onClick={toggle}
+        aria-expanded={expanded}
+        aria-label={expanded ? "Collapse menu" : "Expand menu"}
+        title={expanded ? "Collapse menu" : "Expand menu"}
+      >
+        {expanded ? (
+          <ChevronLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+        ) : (
+          <ChevronRight size={16} strokeWidth={1.5} aria-hidden="true" />
+        )}
+      </button>
+
+      <div className="admin-rail-body">
+        <div className="admin-rail-brand">
+          <img
+            src={expanded ? "/images/the-guys-logo.png" : "/images/the-guys-mark.png"}
+            alt="The Guys — Marketing Agency"
+            className="admin-rail-logo h-auto w-auto"
+            draggable={false}
+          />
+        </div>
+
+        <nav className="admin-rail-nav">
+          {ADMIN_NAV_ITEMS.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`admin-rail-link ${isActive ? "is-active" : ""}`}
+                aria-current={isActive ? "page" : undefined}
+                title={!expanded ? item.label : undefined}
+                onClick={onNavigate}
+              >
+                <span className="admin-rail-icon">
+                  <AdminSidebarIcon name={item.icon} />
+                </span>
+                {expanded && <span className="admin-rail-label">{item.label}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="admin-rail-footer">
+          <button
+            type="button"
+            className="admin-rail-logout"
+            onClick={onLogout}
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut size={16} strokeWidth={1.5} aria-hidden="true" />
+            {expanded && <span>Sign out</span>}
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}

@@ -4,36 +4,34 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { LeadForm } from "@/components/lead-form";
+import LogoIntro from "@/components/logo-intro";
 import { formatDate, useContent, useI18n } from "@/lib/i18n";
-
-const CASE_SLUGS = ["halo-hospitality", "arc-finance", "nova-living"] as const;
-const POST_SLUGS = ["attention-economy", "brand-narrative", "full-funnel"] as const;
-const TONES = ["case-halo", "case-arc", "case-nova"] as const;
+import { usePublishedCases, usePublishedPosts, usePublishedPackages, useActiveServices } from "@/lib/use-cms";
+import packagesData from "@/locales/en.json";
 
 function Hero() {
-  const { t } = useI18n();
-  const { heroIndex } = useContent();
+  const { t, d } = useI18n();
+  const title = d.hero.title;
+  const index = d.hero.index;
   return (
-    <section className="hero-section" aria-labelledby="hero-heading">
+    <section className="hero-section" id="hero" aria-labelledby="hero-heading">
       <div className="hero-background" aria-hidden="true">
         <div className="hero-gradient" />
         <div className="hero-grid" />
       </div>
       <div className="hero-container container">
         <div className="hero-content">
-          <Reveal delay={0} className="hero-label">
-            <span className="hero-label-dot" />
+          <span className="hero-label">
+            <span className="hero-label-dot" aria-hidden="true" />
             {t("hero.label")}
-          </Reveal>
-          <Reveal delay={100} as="h1" id="hero-heading" className="hero-title">
-            <span className="hero-title-line">{t("hero.title.1")}</span>
-            <span className="hero-title-line">{t("hero.title.2")}</span>
-            <span className="hero-title-line hero-title-accent">{t("hero.title.3")}</span>
-          </Reveal>
-          <Reveal delay={200} className="hero-description">
-            {t("hero.description")}
-          </Reveal>
-          <Reveal delay={300} className="hero-actions">
+          </span>
+          <h1 id="hero-heading" className="hero-title">
+            <span className="hero-title-line">{title["1"]}</span>
+            <span className="hero-title-line">{title["2"]}</span>
+            <span className="hero-title-line hero-title-accent">{title["3"]}</span>
+          </h1>
+          <p className="hero-description">{t("hero.description")}</p>
+          <div className="hero-actions">
             <Link className="btn btn-primary" href="/#contact">
               {t("hero.ctaPrimary")}
               <ArrowUpRight size={18} />
@@ -42,23 +40,26 @@ function Hero() {
               {t("hero.ctaSecondary")}
               <ArrowUpRight size={16} />
             </Link>
-          </Reveal>
-        </div>
-        <Reveal delay={400} className="hero-visual" aria-hidden="true">
-          <div className="hero-stack">
-            {heroIndex.map((word, index) => (
-              <span className="hero-stack-word" key={word}>
-                <i>0{index + 1}</i>
-                {word}
-              </span>
-            ))}
           </div>
-        </Reveal>
+        </div>
+        <div className="hero-visual" aria-hidden="true">
+          <div className="hero-stack">
+            <LogoIntro size={200} variant="light" />
+            <ul className="hero-index">
+              {index.map((word, i) => (
+                <li key={word} className="hero-stack-word">
+                  <i>{String(i + 1).padStart(2, "0")}</i>
+                  <span>{word}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
-      <Reveal delay={500} className="hero-scroll" aria-hidden="true">
+      <div className="hero-scroll">
         <span className="scroll-text">{t("hero.scroll")}</span>
         <ArrowDown size={20} className="scroll-arrow" />
-      </Reveal>
+      </div>
     </section>
   );
 }
@@ -120,6 +121,11 @@ function Method() {
 function Services() {
   const { t } = useI18n();
   const { serviceItems } = useContent();
+  const { services: cmsServices, loaded } = useActiveServices();
+  /* Prefer admin-managed services from the CMS; fall back to the locale
+     dictionary until the CMS responds (or if it is empty) so the section is
+     never blank. Both sources share {id, number, title, tag, description}. */
+  const items = loaded && cmsServices.length > 0 ? cmsServices : serviceItems;
   return (
     <section className="section services-section" id="services" aria-labelledby="services-heading">
       <div className="container">
@@ -131,7 +137,7 @@ function Services() {
           {t("services.description")}
         </Reveal>
         <div className="services-list">
-          {serviceItems.map((service, index) => (
+          {items.map((service, index) => (
             <Reveal key={service.id} delay={index * 80 + 200} className="service-item">
               <div className="service-header">
                 <span className="service-number">{service.number}</span>
@@ -151,9 +157,71 @@ function Services() {
   );
 }
 
+function Packages() {
+  const { t } = useI18n();
+  const { packages: cmsPackages, loaded } = usePublishedPackages();
+  /* Prefer admin-managed packages from the CMS; fall back to the locale
+     dictionary until the CMS responds (or if it is empty) so the section is
+     never blank. */
+  const fallbackPkg = packagesData.packages;
+  const FALLBACK_KEYS = ["premium", "classic", "standard", "friendi", "social", "starter"] as const;
+  type FallbackKey = (typeof FALLBACK_KEYS)[number];
+  const packages = loaded && cmsPackages.length > 0
+    ? cmsPackages.map((p) => ({ key: p.slug, name: p.name, price: p.priceLabel, items: p.items }))
+    : FALLBACK_KEYS.map((key) => {
+        const entry = fallbackPkg[key as FallbackKey];
+        return { key, name: entry.name, price: entry.price, items: entry.items };
+      });
+
+  return (
+    <section className="section section-alt" id="packages" aria-labelledby="packages-heading">
+      <div className="container">
+        <Reveal className="section-header">
+          <span className="section-label">{t("packages.label")}</span>
+          <h2 id="packages-heading">{t("packages.label")}</h2>
+        </Reveal>
+        <Reveal delay={100} className="services-description">
+          {t("packages.intro")}
+        </Reveal>
+        <div className="services-list">
+          {packages.map((pkg, index) => (
+            <Reveal key={pkg.key} delay={index * 80 + 200} className="service-item">
+              <div className="service-header">
+                <span className="service-number">{index + 1}</span>
+                <span className="service-tag">{pkg.name}</span>
+              </div>
+              <h3 className="service-title">{pkg.price}</h3>
+              <ul className="service-text">
+                {pkg.items.map((item: string, i: number) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+              <Link href="/#contact" className="service-link link-arrow">
+                {t("services.link")}
+                <ArrowUpRight size={16} />
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={packages.length * 80 + 400} className="manifesto-note">
+          {t("footer.disclaimer")}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 function Work() {
   const { t } = useI18n();
-  const { cases } = useContent();
+  const { cases, loaded } = usePublishedCases(true);
+  /* Featured Work shows admin-featured, published projects. Falls back to the
+     locale showcase until the CMS responds (or if nothing is featured yet). */
+  const showcase = loaded && cases.length > 0
+    ? cases.slice(0, 3)
+    : (["social-page-visuals", "performance", "premium-kvs"] as const).map((slug) => {
+        const item = (packagesData.cases as Record<string, { client: string; title: string; metric: string; label: string }>)[slug];
+        return { slug, client: item.client, title: item.title, metric: item.metric, label: item.label, hasMetrics: item.metric !== "—" };
+      });
   return (
     <section className="section work-section" aria-labelledby="work-heading">
       <div className="container">
@@ -165,30 +233,27 @@ function Work() {
           {t("work.description")}
         </Reveal>
         <div className="work-grid">
-          {CASE_SLUGS.map((slug, index) => {
-            const item = cases[slug];
-            return (
-              <Reveal key={slug} delay={index * 100 + 200} className="work-card">
-                <Link href={`/work/${slug}`} className="work-card-link" aria-label={t("a11y.readCase", { client: item.client })}>
-                  <div className="work-card-visual">
-                    <span className="work-card-number">0{index + 1}</span>
-                    <div className={`work-card-shape ${TONES[index]}`} />
+          {showcase.map((item, index) => (
+            <Reveal key={item.slug} delay={index * 100 + 200} className="work-card">
+              <Link href={`/work/${item.slug}`} className="work-card-link" aria-label={t("a11y.readCase", { client: item.client })}>
+                <div className="work-card-visual">
+                  <span className="work-card-number">0{index + 1}</span>
+                  <div className="work-card-shape" />
+                </div>
+                <div className="work-card-content">
+                  <div className="work-card-meta">
+                    <span className="work-card-metric">{item.metric}</span>
+                    <span className="work-card-label">{item.label}</span>
                   </div>
-                  <div className="work-card-content">
-                    <div className="work-card-meta">
-                      <span className="work-card-metric">{item.metric}</span>
-                      <span className="work-card-label">{item.label}</span>
-                    </div>
-                    <h3 className="work-card-title">{item.title}</h3>
-                    <span className="work-card-arrow link-arrow">
-                      {t("work.view")}
-                      <ArrowUpRight size={16} />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            );
-          })}
+                  <h3 className="work-card-title">{item.title}</h3>
+                  <span className="work-card-arrow link-arrow">
+                    {t("work.view")}
+                    <ArrowUpRight size={16} />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
         </div>
         <Reveal delay={500} className="work-cta">
           <Link className="btn btn-outline" href="/work">
@@ -225,41 +290,47 @@ function About() {
   );
 }
 
+/* Campaign operations — the "operating system" section. Renders the
+   end-to-end execution copy (which carries the ad-spend disclaimer: the client
+   pays media budget directly to the platforms, on top of the agency fee) plus
+   the rotating capability diagram. Both were present in the locale dictionaries
+   and stylesheet but had no component, so the note never reached the page. */
 function Engine() {
   const { t } = useI18n();
   const { engineNodes, engineStats } = useContent();
-  const nodeClasses = ["node-attention", "node-story", "node-amplify", "node-convert", "node-grow"];
   return (
-    <section className="section engine-section" aria-labelledby="engine-heading">
+    <section className="section engine-section" id="engine" aria-labelledby="engine-heading">
       <div className="container">
         <div className="engine-layout">
-          <Reveal className="engine-content">
-            <div className="section-header">
+          <div>
+            <Reveal className="section-header">
               <span className="section-label">{t("engine.label")}</span>
               <h2 id="engine-heading">{t("engine.title.1")}<br /><em>{t("engine.title.2")}</em></h2>
-            </div>
+            </Reveal>
             <Reveal delay={100} className="engine-text">
               {t("engine.text")}
             </Reveal>
             <Reveal delay={200} className="engine-stats">
               {engineStats.map((stat) => (
-                <div className="engine-stat" key={stat.label}>
+                <div key={stat.label} className="engine-stat">
                   <strong>{stat.value}</strong>
                   <span>{stat.label}</span>
                 </div>
               ))}
             </Reveal>
-          </Reveal>
-          <Reveal delay={100} className="engine-visual" aria-hidden="true">
-            <div className="engine-canvas">
+          </div>
+          <Reveal delay={150} className="engine-visual">
+            <div className="engine-canvas" aria-hidden="true">
               <div className="engine-ring engine-ring-1" />
               <div className="engine-ring engine-ring-2" />
               <div className="engine-ring engine-ring-3" />
-              {engineNodes.map((node, index) => (
-                <div className={`engine-node ${nodeClasses[index]}`} key={node}>{node}</div>
+              {engineNodes.map((node) => (
+                <span key={node} className={`engine-node node-${node.toLowerCase()}`}>
+                  {node}
+                </span>
               ))}
               <div className="engine-center">
-                <span className="center-label">TG</span>
+                <span className="center-label">{t("brand")}</span>
                 <span className="center-sub">{t("engine.center")}</span>
               </div>
             </div>
@@ -271,8 +342,16 @@ function Engine() {
 }
 
 function Insights() {
-  const { t, r } = useI18n();
-  const { posts, lang } = useContent();
+  const { t, lang } = useI18n();
+  const { posts } = usePublishedPosts(true);
+  /* Featured Insights shows admin-featured, published articles, newest first.
+     Falls back to the locale showcase until the CMS responds. */
+  const showcase = posts.length > 0
+    ? posts.slice(0, 4)
+    : (["attention-economy", "brand-narrative", "full-funnel", "measurement"] as const).map((slug) => {
+        const item = (packagesData.posts as Record<string, { date: string; title: string; category: string }>)[slug];
+        return { slug, title: item.title, date: item.date, category: item.category.replace("categories.", "") };
+      });
   return (
     <section className="section insights-section" aria-labelledby="insights-heading">
       <div className="container">
@@ -281,22 +360,19 @@ function Insights() {
           <h2 id="insights-heading">{t("insights.title")}</h2>
         </Reveal>
         <div className="insights-list">
-          {POST_SLUGS.map((slug, index) => {
-            const post = posts[slug];
-            return (
-              <Reveal key={slug} delay={index * 80 + 100} className="insight-item">
-                <span className="insight-date">{formatDate(post.date, lang)}</span>
-                <div className="insight-content">
-                  <small className="insight-category">{r(post.category)}</small>
-                  <h3>{post.title}</h3>
-                </div>
-                <Link href={`/insights/${slug}`} className="insight-arrow link-arrow" aria-label={t("a11y.readArticle", { title: post.title })}>
-                  {t("insights.read")}
-                  <ArrowUpRight size={18} />
-                </Link>
-              </Reveal>
-            );
-          })}
+          {showcase.map((post, index) => (
+            <Reveal key={post.slug} delay={index * 80 + 100} className="insight-item">
+              <span className="insight-date">{formatDate(post.date, lang)}</span>
+              <div className="insight-content">
+                <small className="insight-category">{post.category}</small>
+                <h3>{post.title}</h3>
+              </div>
+              <Link href={`/insights/${post.slug}`} className="insight-arrow link-arrow" aria-label={t("a11y.readArticle", { title: post.title })}>
+                {t("insights.read")}
+                <ArrowUpRight size={18} />
+              </Link>
+            </Reveal>
+          ))}
         </div>
         <Reveal delay={300} className="insights-cta">
           <Link className="btn btn-text link-arrow" href="/insights">
@@ -328,6 +404,18 @@ function Contact() {
             <LeadForm />
           </Reveal>
         </div>
+        <div className="contact-info">
+          <Reveal className="contact-card glass-surface">
+            <div className="contact-item">
+              <span className="contact-label">{t("contact.callLabel")}</span>
+              <a href="tel:09670806672" className="contact-value">{t("contact.phone")}</a>
+            </div>
+            <div className="contact-item">
+              <span className="contact-label">{t("contact.emailLabel")}</span>
+              <a href="mailto:hello@theguys.studio" className="contact-value">{t("contact.email")}</a>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -340,6 +428,7 @@ export default function HomePage() {
       <Manifesto />
       <Method />
       <Services />
+      <Packages />
       <Work />
       <About />
       <Engine />

@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { recordActivity } from "@/lib/audit";
 import { errorResponse, json, parseJsonBody } from "@/lib/http";
 import { requireAdmin } from "@/lib/admin";
 import { loginSchema, validationIssues } from "@/lib/validation";
@@ -14,12 +15,15 @@ export async function POST(request: Request) {
   const db = await getDb();
   const row = await db.prepare("SELECT * FROM users WHERE email = ?").bind(parsed.data.email).first<Record<string, unknown>>();
   if (!row || !(await verifyPassword(parsed.data.password, String(row.password_hash)))) {
+    await recordActivity(db, { actorUserId: row ? String(row.id) : "unknown", action: "auth.login", entityType: "user", entityId: row ? String(row.id) : null, metadata: { success: false } });
     return errorResponse("INVALID_CREDENTIALS", "The email or password is incorrect.", 401);
   }
   const userAgent = request.headers.get("user-agent");
   const session = await createUserSession(String(row.id), userAgent, null);
-  const cookie = createSessionCookie(session.token);
-  return new Response(JSON.stringify({ ok: true, data: { user: session } }), { status: 200, headers: { "content-type": "application/json", "set-cookie": cookie } });
+  const { token, ...safeUser } = session;
+  const cookie = createSessionCookie(token);
+  await recordActivity(db, { actorUserId: String(row.id), action: "auth.login", entityType: "user", entityId: String(row.id) });
+  return new Response(JSON.stringify({ ok: true, data: { user: safeUser } }), { status: 200, headers: { "content-type": "application/json", "set-cookie": cookie } });
 }
 
 export async function GET() {
@@ -31,7 +35,11 @@ export async function GET() {
 export async function DELETE() {
   const store = await cookies();
   const token = getCookieHeader(store.toString(), "aurevia_session");
-  await deleteSession(token);
+  const userId = await deleteSession(token);
+  if (userId) {
+    const db = await getDb();
+    await recordActivity(db, { actorUserId: userId, action: "auth.logout", entityType: "user", entityId: userId });
+  }
   return new Response(JSON.stringify({ ok: true, data: { message: "Signed out." } }), { status: 200, headers: { "content-type": "application/json", "set-cookie": clearSessionCookie() } });
 }
 

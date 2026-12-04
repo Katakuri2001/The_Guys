@@ -7,6 +7,7 @@ import type {
   DashboardOverview,
   Lead,
   Media,
+  Package,
   Post,
   Service,
   SiteSetting,
@@ -88,6 +89,8 @@ export function mapPost(row: Row, extras: { category?: Category; author?: User; 
     coverMediaId: optionalString(row.cover_media_id),
     cover: extras.cover,
     status: String(row.status) as Status,
+    featured: toBoolean(row.featured),
+    sortOrder: toNumber(row.sort_order),
     seoTitle: String(row.seo_title),
     seoDescription: String(row.seo_description),
     publishedAt: optionalString(row.published_at),
@@ -121,12 +124,39 @@ export function mapCaseStudy(row: Row, extras: { metrics?: CaseStudyMetric[]; co
     coverMediaId: optionalString(row.cover_media_id),
     cover: extras.cover,
     featured: toBoolean(row.featured),
+    sortOrder: toNumber(row.sort_order),
     status: String(row.status) as Status,
     metrics: extras.metrics ?? [],
     publishedAt: optionalString(row.published_at),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
   };
+}
+
+export function mapPackage(row: Row): Package {
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    name: String(row.name),
+    priceMmk: toNumber(row.price_mmk),
+    priceLabel: String(row.price_label),
+    items: safeJsonArray(row.items_json),
+    featured: toBoolean(row.featured),
+    sortOrder: toNumber(row.sort_order),
+    isActive: toBoolean(row.is_active),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+function safeJsonArray(value: unknown): string[] {
+  if (typeof value !== "string") return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
 }
 
 export function mapTestimonial(row: Row): Testimonial {
@@ -179,10 +209,27 @@ export function mapSetting(row: Row): SiteSetting {
   };
 }
 
-export async function getServices(): Promise<Service[]> {
+/* `activeOnly` narrows to rows an administrator marked public. The admin
+   console must see every row (including hidden ones) to manage them, so only
+   the public /api/services caller opts in. */
+export async function getServices(options?: { activeOnly?: boolean }): Promise<Service[]> {
+  const where = options?.activeOnly ? "WHERE is_active = 1" : "";
   const db = await getDb();
-  const result = await db.prepare("SELECT * FROM services ORDER BY sort_order ASC").all<Row>();
+  const result = await db.prepare(`SELECT * FROM services ${where} ORDER BY sort_order ASC`).all<Row>();
   return result.results.map(mapService);
+}
+
+export async function getPackages(options?: { activeOnly?: boolean }): Promise<Package[]> {
+  const where = options?.activeOnly ? "WHERE is_active = 1" : "";
+  const db = await getDb();
+  const result = await db.prepare(`SELECT * FROM packages ${where} ORDER BY sort_order ASC`).all<Row>();
+  return result.results.map(mapPackage);
+}
+
+export async function getPackageBySlug(slug: string): Promise<Package | null> {
+  const db = await getDb();
+  const result = await db.prepare("SELECT * FROM packages WHERE slug = ?").bind(slug).first<Row>();
+  return result ? mapPackage(result) : null;
 }
 
 export async function getCategories(): Promise<Category[]> {
@@ -191,7 +238,7 @@ export async function getCategories(): Promise<Category[]> {
   return result.results.map(mapCategory);
 }
 
-export async function getPosts(options?: { status?: Status; category?: string; search?: string; limit?: number }): Promise<Post[]> {
+export async function getPosts(options?: { status?: Status; category?: string; search?: string; limit?: number; featured?: boolean }): Promise<Post[]> {
   const conditions: string[] = [];
   const params: Array<string | number> = [];
   if (options?.status) {
@@ -201,6 +248,10 @@ export async function getPosts(options?: { status?: Status; category?: string; s
   if (options?.category) {
     conditions.push("c.slug = ?");
     params.push(options.category);
+  }
+  if (options?.featured !== undefined) {
+    conditions.push("p.featured = ?");
+    params.push(options.featured ? 1 : 0);
   }
   if (options?.search) {
     conditions.push("(p.title LIKE ? OR p.excerpt LIKE ? OR p.body LIKE ?)");
@@ -305,12 +356,16 @@ export async function getSettings(): Promise<Record<string, SiteSetting>> {
 
 export async function getDashboardOverview(): Promise<DashboardOverview> {
   const db = await getDb();
-  const [publishedContent, drafts, caseStudies, leads, publishedCaseStudies, activity] = await Promise.all([
+  const [publishedContent, drafts, caseStudies, leads, publishedCaseStudies, featuredPosts, featuredCases, activePackages, activeServices, activity] = await Promise.all([
     db.prepare("SELECT COUNT(*) AS count FROM posts WHERE status = 'published'").first<Row>(),
     db.prepare("SELECT COUNT(*) AS count FROM posts WHERE status = 'draft'").first<Row>(),
     db.prepare("SELECT COUNT(*) AS count FROM case_studies").first<Row>(),
     db.prepare("SELECT COUNT(*) AS count FROM leads").first<Row>(),
     db.prepare("SELECT COUNT(*) AS count FROM case_studies WHERE status = 'published'").first<Row>(),
+    db.prepare("SELECT COUNT(*) AS count FROM posts WHERE status = 'published' AND featured = 1").first<Row>(),
+    db.prepare("SELECT COUNT(*) AS count FROM case_studies WHERE status = 'published' AND featured = 1").first<Row>(),
+    db.prepare("SELECT COUNT(*) AS count FROM packages WHERE is_active = 1").first<Row>(),
+    db.prepare("SELECT COUNT(*) AS count FROM services WHERE is_active = 1").first<Row>(),
     db.prepare("SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 8").all<Row>(),
   ]);
   return {
@@ -319,6 +374,10 @@ export async function getDashboardOverview(): Promise<DashboardOverview> {
     caseStudies: toNumber(caseStudies?.count),
     leads: toNumber(leads?.count),
     publishedCaseStudies: toNumber(publishedCaseStudies?.count),
+    featuredPosts: toNumber(featuredPosts?.count),
+    featuredCases: toNumber(featuredCases?.count),
+    activePackages: toNumber(activePackages?.count),
+    activeServices: toNumber(activeServices?.count),
     recentActivity: activity.results.map((row) => ({
       id: String(row.id),
       actorUserId: optionalString(row.actor_user_id),

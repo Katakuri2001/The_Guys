@@ -9,7 +9,7 @@ export default function NotFound() {
   const { t } = useI18n();
 
   return (
-    <main className="inner-page" style={{ textAlign: "center", paddingTop: "120px" }}>
+    <div className="inner-page" style={{ textAlign: "center", paddingTop: "120px" }}>
       <Reveal as="h1" className="hero-title" style={{ marginBottom: "16px" }}>
         <span>404</span>
       </Reveal>
@@ -21,6 +21,6 @@ export default function NotFound() {
           <ArrowLeft size={16} /> {t("pages.notFound.back")}
         </Link>
       </Reveal>
-    </main>
+    </div>
   );
 }

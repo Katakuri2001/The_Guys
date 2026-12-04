@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { recordActivity } from "@/lib/audit";
 import { requireAdmin, assertMutationOrigin } from "@/lib/admin";
 import { errorResponse, json, parseJsonBody } from "@/lib/http";
 import { postInputSchema, validationIssues } from "@/lib/validation";
@@ -21,9 +22,10 @@ export async function POST(request: Request) {
   const db = await getDb();
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
-  await db.prepare("INSERT INTO posts (id,slug,title,excerpt,body,category_id,author_id,status,seo_title,seo_description,published_at,created_at,updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, parsed.data.slug, parsed.data.title, parsed.data.excerpt, parsed.data.body, parsed.data.categoryId, user.id, parsed.data.status, parsed.data.seoTitle, parsed.data.seoDescription, parsed.data.publishedAt || null, now, now)
+  await db.prepare("INSERT INTO posts (id,slug,title,excerpt,body,category_id,cover_media_id,author_id,status,featured,sort_order,seo_title,seo_description,published_at,created_at,updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, parsed.data.slug, parsed.data.title, parsed.data.excerpt, parsed.data.body, parsed.data.categoryId, parsed.data.coverMediaId || null, user.id, parsed.data.status, parsed.data.featured ? 1 : 0, parsed.data.sortOrder, parsed.data.seoTitle, parsed.data.seoDescription, parsed.data.publishedAt || null, now, now)
     .run();
+  await recordActivity(db, { actorUserId: user.id, action: "post.create", entityType: "post", entityId: id, metadata: { slug: parsed.data.slug, status: parsed.data.status } });
   return json({ id }, 201);
 }
 
