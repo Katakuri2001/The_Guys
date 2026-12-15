@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) return errorResponse("VALIDATION_ERROR", "Please check your credentials.", 400, validationIssues(parsed.error));
   const db = await getDb();
-  const row = await db.prepare("SELECT * FROM users WHERE email = ?").bind(parsed.data.email).first<Record<string, unknown>>();
+  const row = await db.prepare("SELECT * FROM users WHERE email = ? AND is_active = 1").bind(parsed.data.email).first<Record<string, unknown>>();
   if (!row || !(await verifyPassword(parsed.data.password, String(row.password_hash)))) {
     await recordActivity(db, { actorUserId: row ? String(row.id) : "unknown", action: "auth.login", entityType: "user", entityId: row ? String(row.id) : null, metadata: { success: false } });
     return errorResponse("INVALID_CREDENTIALS", "The email or password is incorrect.", 401);

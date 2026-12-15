@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Lock, User } from "lucide-react";
 import { loginSchema } from "@/lib/validation";
@@ -8,6 +9,7 @@ import { loginSchema } from "@/lib/validation";
 export const dynamic = "force-dynamic";
 
 export default function AdminLoginPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [fields, setFields] = useState<{ email: string; password: string }>({
@@ -50,7 +52,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      window.location.href = "/admin";
+      router.push("/admin");
     } catch {
       setError("Something went wrong. Please try again.");
       setLoading(false);
@@ -60,7 +62,7 @@ export default function AdminLoginPage() {
   return (
     <div className="admin-page">
       <div className="admin-login-container">
-        <div className="admin-login-card glass-surface-strong">
+        <div className="admin-login-card">
           <div className="admin-login-header">
             <Link href="/" className="admin-back-link">
               <ArrowLeft size={16} strokeWidth={1.5} />
@@ -70,6 +72,10 @@ export default function AdminLoginPage() {
               <img
                 src="/images/the-guys-logo.png"
                 alt="The Guys — Marketing Agency"
+                width={120}
+                height={28}
+                loading="eager"
+                decoding="async"
                 className="brand-logo"
                 draggable={false}
               />
@@ -93,11 +99,12 @@ export default function AdminLoginPage() {
               <input
                 name="email"
                 type="email"
-                placeholder="Work email"
+                placeholder="Work email…"
                 value={fields.email}
                 onChange={handleChange}
                 required
                 autoComplete="email"
+                spellCheck={false}
               />
             </div>
 

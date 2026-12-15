@@ -26,6 +26,16 @@ export const Reveal = forwardRef<HTMLDivElement, RevealProps>((props, ref) => {
       }
     }, { threshold: 0.12 });
     observer.observe(element);
+
+    const rect = element.getBoundingClientRect();
+    const visibleWidth = Math.max(0, Math.min(rect.right, document.documentElement.clientWidth) - Math.max(rect.left, 0));
+    const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+    const area = rect.width * rect.height;
+    if (area > 0 && visibleWidth * visibleHeight / area >= 0.12) {
+      element.classList.add("is-visible");
+      observer.disconnect();
+    }
+
     return () => observer.disconnect();
   }, []);
 

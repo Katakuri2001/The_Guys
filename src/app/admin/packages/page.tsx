@@ -68,8 +68,10 @@ export default function AdminPackagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [mutating, setMutating] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState<string | null>(null);
 
   useEffect(() => {
@@ -78,6 +80,7 @@ export default function AdminPackagesPage() {
 
   async function fetchData() {
     setLoading(true);
+    setError("");
     try {
       const res = await fetch("/api/admin/packages", {
         headers: { "Content-Type": "application/json" },
@@ -95,16 +98,19 @@ export default function AdminPackagesPage() {
   function startCreate() {
     setEditingId(null);
     setDraft(EMPTY_DRAFT);
+    setFormOpen(true);
   }
 
   function startEdit(p: Pkg) {
     setEditingId(p.id);
     setDraft(toDraft(p));
+    setFormOpen(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setDraft(EMPTY_DRAFT);
+    setFormOpen(false);
   }
 
   async function handleSave() {
@@ -134,7 +140,7 @@ export default function AdminPackagesPage() {
       );
       if (!res.ok) throw new Error("Failed to save package");
       cancelEdit();
-      fetchData();
+      await fetchData();
     } catch {
       setError("Unable to save package. Check the fields and try again.");
     } finally {
@@ -143,16 +149,24 @@ export default function AdminPackagesPage() {
   }
 
   async function handleDelete(id: string) {
-    const res = await fetch(`/api/admin/packages/${id}`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-    });
-    if (!res.ok) throw new Error("Failed to delete package");
-    setOpenDelete(null);
-    fetchData();
+    setMutating(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/packages/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) throw new Error("Failed to delete package");
+      setOpenDelete(null);
+      await fetchData();
+    } catch {
+      setError("Unable to delete package. Please try again.");
+    } finally {
+      setMutating(false);
+    }
   }
 
-  function toggleField(id: string, patch: Partial<Pick<Pkg, "featured" | "isActive">>) {
+  async function toggleField(id: string, patch: Partial<Pick<Pkg, "featured" | "isActive">>) {
     const p = packages.find((item) => item.id === id);
     if (!p) return;
     const payload = {
@@ -165,11 +179,21 @@ export default function AdminPackagesPage() {
       sortOrder: p.sortOrder,
       isActive: patch.isActive ?? p.isActive,
     };
-    fetch(`/api/admin/packages/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }).then(() => fetchData());
+    setMutating(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/packages/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error("Failed to update package");
+      await fetchData();
+    } catch {
+      setError("Unable to update package. Please try again.");
+    } finally {
+      setMutating(false);
+    }
   }
 
   if (loading) {
@@ -214,7 +238,7 @@ export default function AdminPackagesPage() {
             </div>
           )}
 
-          {(editingId !== null || draft.name !== "" || draft.slug !== "") && (
+          {formOpen && (
             <div className="admin-form glass-surface">
               <h2 className="admin-form-title">{editingId ? "Edit Package" : "New Package"}</h2>
               <div className="admin-form-grid">
@@ -346,6 +370,7 @@ export default function AdminPackagesPage() {
                         type="button"
                         role="switch"
                         aria-checked={p.featured}
+                        disabled={mutating}
                         onClick={() => toggleField(p.id, { featured: !p.featured })}
                         className={`admin-badge admin-badge-featured ${p.featured ? "is-on" : "is-off"}`}
                         title={p.featured ? "Unfeature" : "Feature"}
@@ -359,6 +384,7 @@ export default function AdminPackagesPage() {
                         type="button"
                         role="switch"
                         aria-checked={p.isActive}
+                        disabled={mutating}
                         onClick={() => toggleField(p.id, { isActive: !p.isActive })}
                         className={`admin-badge admin-badge-featured ${p.isActive ? "is-on" : "is-off"}`}
                         title={p.isActive ? "Deactivate (hide from site)" : "Activate (show on site)"}
@@ -400,7 +426,7 @@ export default function AdminPackagesPage() {
 
           {openDelete && (
             <div className="admin-modal-overlay" onClick={() => setOpenDelete(null)}>
-              <div className="admin-modal glass-surface-strong">
+              <div className="admin-modal glass-surface-strong" onClick={(event) => event.stopPropagation()}>
                 <h2 className="admin-modal-title">Delete Package</h2>
                 <p className="admin-modal-body">
                   Are you sure you want to delete this package? This action cannot be undone.
@@ -409,8 +435,8 @@ export default function AdminPackagesPage() {
                   <button type="button" className="btn btn-text" onClick={() => setOpenDelete(null)}>
                     Cancel
                   </button>
-                  <button type="button" className="btn btn-primary" onClick={() => handleDelete(openDelete!)}>
-                    Delete
+                  <button type="button" className="btn btn-primary" onClick={() => handleDelete(openDelete!)} disabled={mutating}>
+                    {mutating ? "Deleting…" : "Delete"}
                   </button>
                 </div>
               </div>

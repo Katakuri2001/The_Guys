@@ -25,7 +25,7 @@ function Hero() {
             <span className="hero-label-dot" aria-hidden="true" />
             {t("hero.label")}
           </span>
-          <h1 id="hero-heading" className="hero-title">
+          <h1 id="hero-heading" className="hero-title text-wrap-balance">
             <span className="hero-title-line">{title["1"]}</span>
             <span className="hero-title-line">{title["2"]}</span>
             <span className="hero-title-line hero-title-accent">{title["3"]}</span>
@@ -44,11 +44,10 @@ function Hero() {
         </div>
         <div className="hero-visual" aria-hidden="true">
           <div className="hero-stack">
-            <LogoIntro size={200} variant="light" />
+            <LogoIntro size={160} variant="light" />
             <ul className="hero-index">
-              {index.map((word, i) => (
+              {index.map((word) => (
                 <li key={word} className="hero-stack-word">
-                  <i>{String(i + 1).padStart(2, "0")}</i>
                   <span>{word}</span>
                 </li>
               ))}
@@ -136,19 +135,30 @@ function Services() {
         <Reveal delay={100} className="services-description">
           {t("services.description")}
         </Reveal>
-        <div className="services-list">
+        <div className="services-grid">
           {items.map((service, index) => (
-            <Reveal key={service.id} delay={index * 80 + 200} className="service-item">
-              <div className="service-header">
-                <span className="service-number">{service.number}</span>
+            <Reveal
+              key={service.id}
+              delay={index * 70 + 120}
+              className={`service-card${index === 0 ? " service-card--featured" : ""} service-card--tone-${index % 3}`}
+            >
+              <div className="service-card-content">
                 <span className="service-tag">{service.tag}</span>
+                <h3 className="service-title">{service.title}</h3>
+                <p className="service-text">{service.description}</p>
+                <Link href="/#contact" className="service-link link-arrow">
+                  {t("services.link")}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
               </div>
-              <h3 className="service-title">{service.title}</h3>
-              <p className="service-text">{service.description}</p>
-              <Link href="/#contact" className="service-link link-arrow">
-                {t("services.link")}
-                <ArrowUpRight size={16} />
-              </Link>
+              {index === 0 && (
+                <div className="service-card-art" aria-hidden="true">
+                  <span className="service-art-plane" />
+                  <span className="service-art-block" />
+                  <span className="service-art-line service-art-line--one" />
+                  <span className="service-art-line service-art-line--two" />
+                </div>
+              )}
             </Reveal>
           ))}
         </div>
@@ -174,32 +184,36 @@ function Packages() {
       });
 
   return (
-    <section className="section section-alt" id="packages" aria-labelledby="packages-heading">
+    <section className="section section-alt packages-section" id="packages" aria-labelledby="packages-heading">
       <div className="container">
         <Reveal className="section-header">
           <span className="section-label">{t("packages.label")}</span>
-          <h2 id="packages-heading">{t("packages.label")}</h2>
+          <h2 id="packages-heading">{t("packages.heading")}</h2>
         </Reveal>
-        <Reveal delay={100} className="services-description">
+        <Reveal delay={100} className="packages-description">
           {t("packages.intro")}
         </Reveal>
-        <div className="services-list">
+        <div className="packages-grid">
           {packages.map((pkg, index) => (
-            <Reveal key={pkg.key} delay={index * 80 + 200} className="service-item">
-              <div className="service-header">
-                <span className="service-number">{index + 1}</span>
-                <span className="service-tag">{pkg.name}</span>
+            <Reveal
+              key={pkg.key}
+              delay={index * 70 + 150}
+              className={`offer-card${pkg.key === "premium" ? " offer-card--featured" : ""}`}
+            >
+              <div className="offer-card-summary">
+                {pkg.key === "premium" && <span className="offer-card-badge">{t("packages.signatureOffer")}</span>}
+                <h3 className="offer-card-name">{pkg.name}</h3>
+                <p className="offer-card-price">{pkg.price}</p>
+                <Link href="/#contact" className="offer-card-action link-arrow">
+                  {t("services.link")}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
               </div>
-              <h3 className="service-title">{pkg.price}</h3>
-              <ul className="service-text">
-                {pkg.items.map((item: string, i: number) => (
-                  <li key={i}>{item}</li>
+              <ul className="offer-card-features" aria-label={`${pkg.name} deliverables`}>
+                {pkg.items.map((item: string) => (
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
-              <Link href="/#contact" className="service-link link-arrow">
-                {t("services.link")}
-                <ArrowUpRight size={16} />
-              </Link>
             </Reveal>
           ))}
         </div>
@@ -234,15 +248,18 @@ function Work() {
         </Reveal>
         <div className="work-grid">
           {showcase.map((item, index) => (
-            <Reveal key={item.slug} delay={index * 100 + 200} className="work-card">
+            <Reveal
+              key={item.slug}
+              delay={index * 100 + 150}
+              className={`work-card ${index === 0 ? "work-card--featured" : "work-card--supporting"} work-card--project-${index + 1}`}
+            >
               <Link href={`/work/${item.slug}`} className="work-card-link" aria-label={t("a11y.readCase", { client: item.client })}>
                 <div className="work-card-visual">
-                  <span className="work-card-number">0{index + 1}</span>
                   <div className="work-card-shape" />
                 </div>
                 <div className="work-card-content">
                   <div className="work-card-meta">
-                    <span className="work-card-metric">{item.metric}</span>
+                    {item.metric !== "—" && <span className="work-card-metric">{item.metric}</span>}
                     <span className="work-card-label">{item.label}</span>
                   </div>
                   <h3 className="work-card-title">{item.title}</h3>
@@ -272,37 +289,39 @@ function About() {
   return (
     <section className="section about-section" id="about" aria-labelledby="about-heading">
       <div className="container">
-        <Reveal className="section-header">
-          <span className="section-label">{t("about.label")}</span>
-          <h2 id="about-heading">{t("about.title.1")}<br /><em>{t("about.title.2")}</em></h2>
-        </Reveal>
-        <Reveal delay={150} className="about-body">
-          <p className="about-lede">{t("about.lede")}</p>
-          <p className="about-note">{t("about.note")}</p>
-          <ul className="about-roles" aria-label={t("a11y.teamRoles")}>
-            {roles.map((role) => (
-              <li key={role}>{role}</li>
-            ))}
-          </ul>
-        </Reveal>
+        <div className="about-layout">
+          <div className="about-story">
+            <Reveal className="section-header about-heading">
+              <span className="section-label">{t("about.label")}</span>
+              <h2 id="about-heading">{t("about.title.1")}<br /><em>{t("about.title.2")}</em></h2>
+            </Reveal>
+            <Reveal delay={100} className="about-copy">
+              <p className="about-lede">{t("about.lede")}</p>
+              <p className="about-note">{t("about.note")}</p>
+            </Reveal>
+          </div>
+          <Reveal delay={180} className="about-capabilities">
+            <h3 className="about-capabilities-title">{t("about.capabilities")}</h3>
+            <ul className="about-roles" aria-label={t("about.capabilities")}>
+              {roles.map((role) => (
+                <li key={role}>{role}</li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
 }
 
-/* Campaign operations — the "operating system" section. Renders the
-   end-to-end execution copy (which carries the ad-spend disclaimer: the client
-   pays media budget directly to the platforms, on top of the agency fee) plus
-   the rotating capability diagram. Both were present in the locale dictionaries
-   and stylesheet but had no component, so the note never reached the page. */
 function Engine() {
-  const { t } = useI18n();
-  const { engineNodes, engineStats } = useContent();
+  const { t, d } = useI18n();
+  const { engineStats } = useContent();
   return (
     <section className="section engine-section" id="engine" aria-labelledby="engine-heading">
       <div className="container">
         <div className="engine-layout">
-          <div>
+          <div className="engine-content">
             <Reveal className="section-header">
               <span className="section-label">{t("engine.label")}</span>
               <h2 id="engine-heading">{t("engine.title.1")}<br /><em>{t("engine.title.2")}</em></h2>
@@ -310,32 +329,42 @@ function Engine() {
             <Reveal delay={100} className="engine-text">
               {t("engine.text")}
             </Reveal>
-            <Reveal delay={200} className="engine-stats">
-              {engineStats.map((stat) => (
-                <div key={stat.label} className="engine-stat">
-                  <strong>{stat.value}</strong>
-                  <span>{stat.label}</span>
-                </div>
-              ))}
+            <Reveal delay={160} className="engine-process">
+              <ol>
+                {d.engine.steps.map((step) => (
+                  <li key={step} className="engine-process-step">{step}</li>
+                ))}
+              </ol>
+            </Reveal>
+            <Reveal delay={220} className="engine-disclaimer">
+              <span>{t("engine.disclaimer.label")}</span>
+              <p>{t("engine.disclaimer.text")}</p>
             </Reveal>
           </div>
           <Reveal delay={150} className="engine-visual">
-            <div className="engine-canvas" aria-hidden="true">
-              <div className="engine-ring engine-ring-1" />
-              <div className="engine-ring engine-ring-2" />
-              <div className="engine-ring engine-ring-3" />
-              {engineNodes.map((node) => (
-                <span key={node} className={`engine-node node-${node.toLowerCase()}`}>
-                  {node}
-                </span>
-              ))}
-              <div className="engine-center">
-                <span className="center-label">{t("brand")}</span>
-                <span className="center-sub">{t("engine.center")}</span>
+            <div className="engine-art" aria-hidden="true">
+              <div className="engine-art-grid" />
+              <div className="engine-art-frame">
+                <span className="engine-art-caption">{t("brand")}</span>
+                <span className="engine-art-glyph">G</span>
+                <div className="engine-art-slab">
+                  <span className="engine-art-slab-line" />
+                  <span className="engine-art-slab-line" />
+                  <span className="engine-art-slab-line" />
+                </div>
+                <div className="engine-art-accent" />
               </div>
             </div>
           </Reveal>
         </div>
+        <Reveal delay={250} className="engine-stats">
+          {engineStats.map((stat) => (
+            <div key={stat.label} className="engine-stat">
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </div>
+          ))}
+        </Reveal>
       </div>
     </section>
   );

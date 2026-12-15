@@ -39,7 +39,7 @@ export async function createUserSession(userId: string, userAgent?: string | nul
     .prepare("INSERT INTO sessions (id, user_id, token_hash, expires_at, created_at, ip_hash, user_agent) VALUES (?, ?, ?, ?, ?, ?, ?)")
     .bind(sessionId, userId, tokenHash, expires.toISOString(), now.toISOString(), ipHash ?? null, userAgent ?? null)
     .run();
-  const row = await db.prepare("SELECT * FROM users WHERE id = ?").bind(userId).first<Record<string, unknown>>();
+  const row = await db.prepare("SELECT * FROM users WHERE id = ? AND is_active = 1").bind(userId).first<Record<string, unknown>>();
   if (!row) throw new Error("User session could not be resolved.");
   return { ...mapUser(row), sessionId, token };
 }
@@ -48,7 +48,7 @@ export async function getUserFromToken(token: string | undefined): Promise<Sessi
   if (!token) return null;
   const tokenHash = await hashToken(token);
   const row = await (await getDb())
-    .prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?")
+    .prepare("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ? AND u.is_active = 1")
     .bind(tokenHash, new Date().toISOString())
     .first<Record<string, unknown>>();
   if (!row) return null;

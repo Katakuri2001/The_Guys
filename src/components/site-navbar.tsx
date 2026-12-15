@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  useCallback,
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import Link from "next/link";
@@ -13,47 +11,12 @@ import { usePathname } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
 
 /* ---------------------------------------------------------------------------
-   Rail collapse preference — read via useSyncExternalStore so the server
-   snapshot is used during hydration and the stored preference applies
-   immediately after. No hydration mismatch, no layout shift.
+   Theme persistence — read from localStorage / OS preference after the first
+   render so server and client HTML match during hydration, then flip without
+   a mismatch warning. No hydration mismatch, no setState-in-effect.
    --------------------------------------------------------------------------- */
-const RAIL_KEY = "theguys-rail-state";
-const RAIL_EVENT = "theguys-rail-change";
-type RailState = "expanded" | "collapsed";
-
-function readRail(): RailState {
-  try {
-    return window.localStorage.getItem(RAIL_KEY) === "collapsed"
-      ? "collapsed"
-      : "expanded";
-  } catch {
-    return "expanded";
-  }
-}
-
-function subscribeRail(onChange: () => void) {
-  window.addEventListener("storage", onChange);
-  window.addEventListener(RAIL_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener(RAIL_EVENT, onChange);
-  };
-}
-
-function writeRail(state: RailState) {
-  try {
-    window.localStorage.setItem(RAIL_KEY, state);
-  } catch {
-    /* storage unavailable — the preference simply will not persist */
-  }
-  window.dispatchEvent(new Event(RAIL_EVENT));
-}
-
-type NavItem = {
-  href: string;
-  label: string;
-  icon: ReactNode;
-}
+const THEME_KEY = "theguys-theme";
+const THEME_EVENT = "theguys-theme-change";
 
 const ICONS = {
   home: (
@@ -87,7 +50,7 @@ const ICONS = {
   ),
 };
 
-const LINKS: NavItem[] = [
+const LINKS: { href: string; label: string; icon: ReactNode }[] = [
   { href: "/", label: "Home", icon: ICONS.home },
   { href: "/work", label: "Work", icon: ICONS.work },
   { href: "/insights", label: "Insights", icon: ICONS.insights },
@@ -118,16 +81,16 @@ function NavIcon({ children }: { children: ReactNode }) {
  * depends on colour alone.
  */
 function NavLinks({
-  onNavigate,
   active,
-  collapsed = false,
+  onNavigate,
+  vertical = false,
 }: {
-  onNavigate?: () => void;
   active: string;
-  collapsed?: boolean;
+  onNavigate?: () => void;
+  vertical?: boolean;
 }) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className={["flex gap-2", vertical ? "flex-col" : "flex-row"].join(" ")}>
       {LINKS.map((link) => {
         const isActive = active === link.href;
         return (
@@ -144,7 +107,7 @@ function NavLinks({
               <span
                 aria-hidden="true"
                 className={[
-                  "nav-bar absolute left-1 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full",
+                  "nav-bar absolute bottom-0 left-1/2 -translate-x-1/2 w-[40%] h-[2px] rounded-full",
                   isActive
                     ? "bg-accent"
                     : "bg-accent-soft/50 group-hover:bg-accent",
@@ -167,13 +130,6 @@ function NavLinks({
                   {link.label}
                 </span>
               </span>
-
-              {/* Icon-only tooltip, revealed by CSS only when collapsed. */}
-              {collapsed ? (
-                <span className="nav-tooltip" role="tooltip">
-                  {link.label}
-                </span>
-              ) : null}
             </Link>
           </li>
         );
@@ -182,7 +138,7 @@ function NavLinks({
   );
 }
 
-export function SiteSidebar() {
+export function SiteNavBar() {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -191,50 +147,44 @@ export function SiteSidebar() {
   const { lang, setLang, t } = useI18n();
   const [hashActive, setHashActive] = useState<string | null>(null);
 
-  const collapsed =
-    useSyncExternalStore(subscribeRail, readRail, () => "expanded") ===
-    "collapsed";
-
-  /* Publish the state on <html> so the CSS custom properties that drive both
-     the rail width and the content gutter react to it. Declared here rather
-     than in an effect so there is no frame where the two disagree. */
-  const applyRailState = useCallback((state: RailState) => {
-    document.documentElement.dataset.rail = state;
-  }, []);
-
-  useEffect(() => {
-    applyRailState(collapsed ? "collapsed" : "expanded");
-  }, [collapsed, applyRailState]);
-
   /* Hydrate theme from storage / OS preference after the first render so
      server and client HTML match during hydration, then flip without a
      mismatch warning. */
   useEffect(() => {
     let initial: "light" | "dark" = "light";
     try {
-      const stored = window.localStorage.getItem("theguys-theme");
+      const stored = window.localStorage.getItem(THEME_KEY);
       if (stored === "dark" || stored === "light") initial = stored;
-      else if (window.matchMedia("(prefers-color-scheme: dark)").matches) initial = "dark";
+      else if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+        initial = "dark";
     } catch {
       /* private mode / storage disabled — keep light */
     }
-    if (initial !== theme) setTimeout(() => setTheme(initial), 0);
+    const timer = window.setTimeout(() => setTheme(initial), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   /* Apply + persist theme. */
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
-      window.localStorage.setItem("theguys-theme", theme);
+      window.localStorage.setItem(THEME_KEY, theme);
     } catch {
       /* private mode / storage disabled */
     }
+    window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: theme }));
   }, [theme]);
 
-  const toggleCollapsed = useCallback(() => {
-    writeRail(collapsed ? "expanded" : "collapsed");
-  }, [collapsed]);
+  useEffect(() => {
+    function handleThemeChange(event: Event) {
+      const nextTheme = (event as CustomEvent<unknown>).detail;
+      if (nextTheme === "light" || nextTheme === "dark") setTheme(nextTheme);
+    }
+    window.addEventListener(THEME_EVENT, handleThemeChange);
+    return () => window.removeEventListener(THEME_EVENT, handleThemeChange);
+  }, []);
 
+  /* Escape closes the mobile sheet. Focus returns to the menu button. */
   useEffect(() => {
     if (!open) return;
 
@@ -247,8 +197,6 @@ export function SiteSidebar() {
 
     document.addEventListener("keydown", onKeyDown);
 
-    // Move focus into the drawer when it opens so keyboard users land
-    // inside the menu instead of staying on the toggle.
     const drawer = drawerRef.current;
     if (drawer) {
       const firstFocusable = drawer.querySelector<HTMLElement>(
@@ -261,12 +209,7 @@ export function SiteSidebar() {
   }, [open]);
 
   /* Scroll-spy: track which section is in view so hash hrefs (#method,
-     #contact) and the /work project list show a correct active state. On the
-     homepage we observe the fixed section ids; on /work we observe every
-     `section-<slug>` row so the Work item stays active while its list scrolls.
-     Any other route clears the spy so the pathname wins. The observed ids are
-     queried on each run so CMS-driven content (whose sections mount after the
-     fetch resolves) is picked up. */
+     #contact) and the /work project list show a correct active state. */
   useEffect(() => {
     const sectionIds =
       pathname === "/"
@@ -330,15 +273,9 @@ export function SiteSidebar() {
     }
   }, [hashActive, pathname]);
 
-  /* The admin area renders its own rail (AdminSidebar). The public rail would
-     otherwise render underneath it on every /admin route. Placed after every
-     hook so the hook order stays stable across renders. */
-  if (pathname?.startsWith("/admin")) return null;
-
   /* Resolve the single active href. On the homepage the scroll-spy decides
      between Home, Method and Contact. On /work any observed project row keeps
-     the Work item active (the rows carry `section-<slug>` ids). On other inner
-     routes the pathname wins. */
+     the Work item active. On other inner routes the pathname wins. */
   const active =
     pathname === "/"
       ? hashActive === "method"
@@ -348,30 +285,29 @@ export function SiteSidebar() {
           : "/"
       : pathname;
 
+  const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  const toggleLang = () => setLang(lang === "en" ? "my" : "en");
+
+  if (pathname?.startsWith("/admin")) return null;
+
   return (
     <>
-      {/* Desktop — floating vertical rail, vertically centred, inset from the
-          left edge. Sized to its content so it never dominates the page, and
-          collapsible to an icon column. Collapsing also narrows the layout
-          gutter (see --rail in globals.css), so the content measure grows. */}
+      {/* Desktop — fixed top header, full width. Brand left, nav centre,
+          theme + language right. Stays at 80px to match --header-height. */}
       <header
-        className="site-sidebar pointer-events-none fixed left-6 top-1/2 -translate-y-1/2 lg:block"
+        className="site-navbar fixed inset-x-0 top-0 z-40 min-h-[80px] lg:block"
+        aria-label={t("a11y.primaryNav")}
       >
-        <div
-          className="glass-surface pointer-events-auto relative flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto p-2"
-          data-collapsed={collapsed}
-        >
+        <div className="glass-surface relative flex items-center justify-between px-4 py-3">
           <Link
             href="/"
             aria-label={t("a11y.backHome")}
-            className="brand-link glass-control flex items-center gap-2.5 rounded-xl px-2.5 py-2.5"
+            className="brand-link flex items-center gap-2.5"
           >
-            {/* Real logo lockup. Collapsed rail swaps to the mark-only crop so
-                the rail shows logo + icons with no text. */}
             <img
-              src={collapsed ? "/images/the-guys-mark.png" : "/images/the-guys-logo.png"}
+              src="/images/the-guys-logo.png"
               alt="The Guys — Marketing Agency"
-              width={collapsed ? 28 : 120}
+              width={120}
               height={28}
               loading="eager"
               decoding="async"
@@ -380,43 +316,57 @@ export function SiteSidebar() {
             />
           </Link>
 
-          <div className="mx-2.5 h-px bg-white/10" aria-hidden="true" />
-
-          <nav aria-label={t("a11y.primaryNav")} className="pt-2.5">
-            <NavLinks active={active} collapsed={collapsed} />
+          <nav className="hidden lg:flex items-center gap-8">
+            <NavLinks active={active} />
           </nav>
 
-          <div className="mx-2.5 h-px bg-white/10" aria-hidden="true" />
-
-          <div className="rail-footer-wrap">
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setTheme((prev) => (prev === "dark" ? "light" : "dark"))}
-              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+              }
               aria-pressed={theme === "dark"}
-              className="lang-toggle glass-control w-full rounded-xl px-2.5 py-2.5"
+              className="glass-control rounded-xl px-2.5 py-2.5"
             >
-              <span className="block text-[0.625rem] font-medium leading-[1.7] tracking-[0.08em] text-accent-soft/70">
+              <span
+                className="block text-[0.6875rem] font-medium leading-[1.7] tracking-[0.08em] text-accent-ink"
+              >
                 {t("theme.label")}
               </span>
-              <span className="mt-0.5 flex items-baseline gap-1.5 text-[0.75rem] font-medium leading-[1.6]">
-                <span className={theme === "light" ? "lang-on" : "lang-off"}>{t("theme.light")}</span>
-                <span className="text-accent-soft/40" aria-hidden="true">/</span>
-                <span className={theme === "dark" ? "lang-on" : "lang-off"}>{t("theme.dark")}</span>
+              <span className="mt-0.5 flex items-baseline gap-1.5 text-[0.8125rem] font-medium leading-[1.6]">
+                <span
+                  className={theme === "light" ? "lang-on" : "lang-off"}
+                >
+                  {t("theme.light")}
+                </span>
+                <span className="text-accent-soft/40" aria-hidden="true">
+                  /
+                </span>
+                <span
+                  className={theme === "dark" ? "lang-on" : "lang-off"}
+                >
+                  {t("theme.dark")}
+                </span>
               </span>
             </button>
             <button
               type="button"
-              onClick={() => setLang(lang === "en" ? "my" : "en")}
-              aria-label={lang === "en" ? t("a11y.langToMy") : t("a11y.langToEn")}
+              onClick={toggleLang}
+              aria-label={
+                lang === "en" ? t("a11y.langToMy") : t("a11y.langToEn")
+              }
               aria-pressed={lang === "my"}
               title={lang === "en" ? t("a11y.langToMy") : t("a11y.langToEn")}
-              className="lang-toggle glass-control w-full rounded-xl px-2.5 py-2.5"
+              className="glass-control rounded-xl px-2.5 py-2.5"
             >
-              <span className="block text-[0.625rem] font-medium leading-[1.7] tracking-[0.08em] text-accent-soft/70">
+              <span
+                className="block text-[0.6875rem] font-medium leading-[1.7] tracking-[0.08em] text-accent-ink"
+              >
                 {t("a11y.language")}
               </span>
-              <span className="mt-0.5 flex items-baseline gap-1.5 text-[0.75rem] font-medium leading-[1.6]">
+              <span className="mt-0.5 flex items-baseline gap-1.5 text-[0.8125rem] font-medium leading-[1.6]">
                 <span
                   className={lang === "en" ? "lang-on" : "lang-off"}
                   lang="en"
@@ -429,39 +379,17 @@ export function SiteSidebar() {
                 <span
                   className={lang === "my" ? "lang-on" : "lang-off"}
                   lang="my"
-                  style={lang === "my" ? { fontFamily: "var(--font-my)" } : undefined}
+                  style={
+                    lang === "my"
+                      ? { fontFamily: "var(--font-my)" }
+                      : undefined
+                  }
                 >
                   မြန်မာ
                 </span>
               </span>
             </button>
           </div>
-
-          <div className="mx-2.5 h-px bg-white/10" aria-hidden="true" />
-
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? t("a11y.expandNav") : t("a11y.collapseNav")}
-            className="sidebar-toggle glass-control"
-          >
-            <svg
-              viewBox="0 0 20 20"
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12.5 5 7.5 10l5 5" />
-            </svg>
-            <span className="rail-toggle-label">
-              {collapsed ? t("a11y.expand") : t("a11y.collapse")}
-            </span>
-          </button>
         </div>
       </header>
 
@@ -478,23 +406,144 @@ export function SiteSidebar() {
           />
         ) : null}
 
-        <div className="pointer-events-auto mx-3 mb-[calc(0.6rem+env(safe-area-inset-bottom))] flex flex-col gap-2 sm:mx-5">
+        <div
+          className="pointer-events-auto mx-3 mb-[calc(0.6rem+env(safe-area-inset-bottom))] flex flex-col gap-2 sm:mx-5"
+        >
           <div
             id="mobile-drawer"
             ref={drawerRef}
             hidden={!open}
             className="glass-surface-strong relative overflow-hidden p-2"
           >
-            <nav aria-label={t("a11y.allSections")}>
-              <NavLinks active={active} onNavigate={() => setOpen(false)} />
+            {/* Brand wordmark at the top of the expanded sheet. */}
+            <Link
+              href="/"
+              aria-label={t("a11y.backHome")}
+              className="brand-link flex items-center gap-2.5 mb-4"
+            >
+              <img
+                src="/images/the-guys-logo.png"
+                alt="The Guys — Marketing Agency"
+                width={120}
+                height={28}
+                loading="eager"
+                decoding="async"
+                className="brand-logo"
+                draggable={false}
+              />
+            </Link>
+
+            <nav aria-label={t("a11y.allSections")} className="mb-4">
+              <NavLinks active={active} onNavigate={() => setOpen(false)} vertical={true} />
             </nav>
+
+            <div className="mx-2.5 h-px bg-white/10" aria-hidden="true" />
+
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={
+                  theme === "dark"
+                    ? "Switch to light theme"
+                    : "Switch to dark theme"
+                }
+                aria-pressed={theme === "dark"}
+                className="lang-toggle glass-control w-full rounded-xl px-2.5 py-2.5 text-left"
+              >
+                <span
+                  className="block text-[0.625rem] font-medium leading-[1.7] tracking-[0.08em] text-accent-ink"
+                >
+                  {t("theme.label")}
+                </span>
+                <span className="mt-0.5 flex items-baseline gap-1.5 text-[0.8125rem] font-medium leading-[1.6]">
+                  <span
+                    className={theme === "light" ? "lang-on" : "lang-off"}
+                  >
+                    {t("theme.light")}
+                  </span>
+                  <span className="text-accent-soft/40" aria-hidden="true">
+                    /
+                  </span>
+                  <span
+                    className={theme === "dark" ? "lang-on" : "lang-off"}
+                  >
+                    {t("theme.dark")}
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label={
+                  lang === "en" ? t("a11y.langToMy") : t("a11y.langToEn")
+                }
+                aria-pressed={lang === "my"}
+                title={lang === "en" ? t("a11y.langToMy") : t("a11y.langToEn")}
+                className="lang-toggle glass-control w-full rounded-xl px-2.5 py-2.5 text-left"
+              >
+                <span
+                  className="block text-[0.625rem] font-medium leading-[1.7] tracking-[0.08em] text-accent-ink"
+                >
+                  {t("a11y.language")}
+                </span>
+                <span className="mt-0.5 flex items-baseline gap-1.5 text-[0.8125rem] font-medium leading-[1.6]">
+                  <span
+                    className={lang === "en" ? "lang-on" : "lang-off"}
+                    lang="en"
+                  >
+                    EN
+                  </span>
+                  <span className="text-accent-soft/40" aria-hidden="true">
+                    /
+                  </span>
+                  <span
+                    className={lang === "my" ? "lang-on" : "lang-off"}
+                    lang="my"
+                    style={
+                      lang === "my"
+                        ? { fontFamily: "var(--font-my)" }
+                        : undefined
+                    }
+                  >
+                    မြန်မာ
+                  </span>
+                </span>
+              </button>
+            </div>
           </div>
 
           <nav
             aria-label={t("a11y.primaryNav")}
             className="mobile-dock glass-surface relative flex items-stretch justify-between gap-0.5 px-1.5 py-1.5"
           >
-            {LINKS.map((link) => {
+            {/* Brand mark doubles as the home button in the dock. */}
+            <Link
+              key="home-mark"
+              href="/"
+              onClick={() => setOpen(false)}
+              aria-current={active === "/" ? "location" : undefined}
+              className="glass-control flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.625rem] font-medium tracking-tight transition-colors duration-200"
+            >
+              <span
+                className={active === "/" ? "text-accent" : "text-accent-soft/75"}
+              >
+                <NavIcon>{ICONS.home}</NavIcon>
+              </span>
+              <span className="flex flex-col items-center gap-1">
+                {t("brand")}
+                <span
+                  aria-hidden="true"
+                  className="h-[3px] w-3.5 rounded-full transition-colors duration-200"
+                  style={{
+                    background:
+                      active === "/" ? "var(--color-accent)" : "transparent",
+                  }}
+                />
+              </span>
+            </Link>
+
+            {LINKS.slice(1).map((link) => {
               const isActive = active === link.href;
               return (
                 <Link
@@ -505,7 +554,9 @@ export function SiteSidebar() {
                   className="glass-control flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.625rem] font-medium tracking-tight transition-colors duration-200"
                 >
                   <span
-                    className={isActive ? "text-accent" : "text-accent-soft/75"}
+                    className={
+                      isActive ? "text-accent" : "text-accent-soft/75"
+                    }
                   >
                     <NavIcon>{link.icon}</NavIcon>
                   </span>
@@ -530,13 +581,14 @@ export function SiteSidebar() {
                 </Link>
               );
             })}
+
             <button
               ref={toggleRef}
               type="button"
               onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
               aria-controls="mobile-drawer"
-              aria-label={open ? "Close menu" : "Open full menu"}
+              aria-label={open ? "Close menu" : "Open menu"}
               className="mobile-menu-button glass-control flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.625rem] font-medium tracking-tight text-foreground/75 transition-colors duration-200"
             >
               <svg

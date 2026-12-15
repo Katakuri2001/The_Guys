@@ -3,10 +3,11 @@ import { Bodoni_Moda, Jost, Noto_Sans_Myanmar } from "next/font/google";
 import type { ReactNode } from "react";
 import "@/app/globals.css";
 import { siteMetadata } from "@/lib/seo";
-import { SiteSidebar } from "@/components/site-sidebar";
+import { SiteNavBar } from "@/components/site-navbar";
 import { Footer } from "@/components/footer";
 import { SkipLink } from "@/components/skip-link";
 import { LanguageProvider } from "@/lib/i18n";
+import { BrandIntro } from "@/components/brand-intro";
 
 const bodoniModa = Bodoni_Moda({
   subsets: ["latin"],
@@ -38,10 +39,14 @@ export const metadata: Metadata = siteMetadata;
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={`${bodoniModa.variable} ${jost.variable} ${notoSansMyanmar.variable} scroll-smooth`}>
+      <head>
+        <meta name="theme-color" content="#F9F9F9" />
+      </head>
       <body className={`${bodoniModa.className} ${jost.className}`}>
         <LanguageProvider>
+          <BrandIntro />
           <SkipLink />
-          <SiteSidebar />
+          <SiteNavBar />
           <main id="main-content" tabIndex={-1}>{children}</main>
           <Footer />
         </LanguageProvider>

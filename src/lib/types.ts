@@ -10,6 +10,8 @@ export interface User {
   email: string;
   displayName: string;
   role: UserRole;
+  isActive: boolean;
+  mustChangePassword: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -64,6 +66,7 @@ export interface Post {
   seoTitle: string;
   seoDescription: string;
   publishedAt?: string;
+  scheduledAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -94,6 +97,7 @@ export interface CaseStudy {
   status: Status;
   metrics: CaseStudyMetric[];
   publishedAt?: string;
+  scheduledAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -131,6 +135,11 @@ export interface Lead {
   service: string;
   message: string;
   status: LeadStatus;
+  internalNote: string;
+  assigneeUserId?: ID;
+  assigneeName?: string;
+  followUpAt?: string;
+  followUpOverdue: boolean;
   createdAt: string;
 }
 
@@ -204,5 +213,13 @@ export interface DashboardOverview {
   featuredCases: number;
   activePackages: number;
   activeServices: number;
+  newLeads: number;
+  overdueFollowUps: number;
+  scheduledContent: number;
+  period: {
+    days: number;
+    current: { leads: number; publishedContent: number };
+    previous: { leads: number; publishedContent: number };
+  };
   recentActivity: ActivityLog[];
 }

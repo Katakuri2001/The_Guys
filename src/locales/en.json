@@ -53,7 +53,7 @@
     ]
   },
   "manifesto": {
-    "label": "01 / MANIFESTO",
+    "label": "MANIFESTO",
     "title": {
       "1": "WE DON'T",
       "2": "CHASE",
@@ -66,7 +66,7 @@
     }
   },
   "method": {
-    "label": "02 / APPROACH",
+    "label": "APPROACH",
     "title": {
       "1": "POTENTIAL",
       "2": "PIPELINE REVENUE"
@@ -100,7 +100,7 @@
     ]
   },
   "services": {
-    "label": "03 / SERVICES",
+    "label": "SERVICES",
     "title": "Creative · Strategic · Digital",
     "description": "We are a full-service digital agency delivering creative strategy, content production, and performance marketing. Every campaign is built to generate real and measurable results for every client.",
     "link": "Explore",
@@ -164,20 +164,21 @@
     ]
   },
   "work": {
-    "label": "04 / WORK",
+    "label": "WORK",
     "title": "Selected Work",
     "description": "Case studies and campaign work. Figures and results are reported as prepared for presentation.",
     "view": "View Case",
     "all": "View All Work"
   },
   "about": {
-    "label": "05 / ABOUT",
+    "label": "ABOUT",
     "title": {
       "1": "Full-Service",
       "2": "Digital Agency"
     },
     "lede": "A full-service digital marketing agency that helps brands scale.",
     "note": "We help brands scale through performance-driven marketing, creative content, and high-converting growth strategies. We bridge the gap between brand identity and measurable revenue—delivering campaign architectures that turn cold audiences into loyal customers.",
+    "capabilities": "Capabilities",
     "roles": [
       "Creative Strategy",
       "Content Production",
@@ -190,12 +191,23 @@
     ]
   },
   "engine": {
-    "label": "06 / OPERATING SYSTEM",
+    "label": "OPERATING SYSTEM",
     "title": {
       "1": "End-to-End",
       "2": "Execution"
     },
-    "text": "Full-service end-to-end digital marketing execution, including strategy (Campaign Plan), scheduling (Content Calendar), creative development (Video Scripts & Concepts), post-production (Video Editing), and paid media management (Boosting & Ads). Agency manages campaign setup, targeting, and optimization, while the client pays the direct ad spend budget to the platforms.",
+    "text": "Full-service end-to-end digital marketing execution, from campaign strategy and scheduling through creative development, post-production, and paid media management.",
+    "steps": [
+      "Campaign strategy",
+      "Content scheduling",
+      "Creative development",
+      "Video post-production",
+      "Paid media management"
+    ],
+    "disclaimer": {
+      "label": "Media budget",
+      "text": "We manage campaign setup, targeting, and optimization. The client pays ad spend directly to the platforms."
+    },
     "center": "MARKETING AGENCY",
     "nodes": [
       "ATTENTION",
@@ -220,13 +232,13 @@
     ]
   },
   "insights": {
-    "label": "07 / INSIGHTS",
+    "label": "INSIGHTS",
     "title": "Latest Thinking",
     "read": "Read",
     "all": "All Insights"
   },
   "contact": {
-    "label": "08 / CONTACT",
+    "label": "CONTACT",
     "title": {
       "1": "TIRED OF",
       "2": "GETTING GHOSTED",
@@ -242,11 +254,11 @@
     "sentTitle": "Signal received.",
     "sentBody": "We will be in touch within two business days.",
     "name": "Name",
-    "namePlaceholder": "Your name",
+    "namePlaceholder": "Your name…",
     "email": "Work email",
-    "emailPlaceholder": "you@company.com",
+    "emailPlaceholder": "you@company.com…",
     "company": "Company",
-    "companyPlaceholder": "Company or project",
+    "companyPlaceholder": "Company or project…",
     "need": "What do you need?",
     "needDefault": "Select a capability",
     "message": "Tell us about your campaign",
@@ -393,6 +405,8 @@
   },
   "packages": {
     "label": "Commercial Offers",
+    "heading": "Campaigns built to move your business forward.",
+    "signatureOffer": "Signature offer",
     "intro": "Campaign packages built around real deliverables. Figures and results are reported as prepared for presentation.",
     "premium": {
       "name": "Premium Package",

@@ -48,7 +48,7 @@ export default function LogoIntro({ onComplete, size = 240, variant = "dark" }: 
     <div
       ref={containerRef}
       className={`logo-intro ${REDUCED ? "logo-intro--reduced" : ""}`}
-      style={{ width: size, height: size * 1.25 }}
+      style={{ width: size, aspectRatio: "803 / 298" }}
     >
       <img
         src="/images/the-guys-logo.png"

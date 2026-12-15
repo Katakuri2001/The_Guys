@@ -11,6 +11,7 @@
     "deploy": "npm run typecheck && npm run lint && npm run build && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "test": "tsx --test src/lib/*.test.ts",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "db:seed": "tsx scripts/seed.ts",

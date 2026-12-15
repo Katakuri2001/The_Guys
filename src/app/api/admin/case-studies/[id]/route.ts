@@ -3,6 +3,8 @@ import { recordActivity } from "@/lib/audit";
 import { requireAdmin, assertMutationOrigin } from "@/lib/admin";
 import { errorResponse, json, parseJsonBody } from "@/lib/http";
 import { caseStudyInputSchema, validationIssues } from "@/lib/validation";
+import { isFutureDate } from "@/lib/admin-features";
+import { saveCurrentRevision } from "@/lib/revisions";
 
 export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await requireAdmin();
@@ -13,11 +15,19 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
   try { body = parseJsonBody(await request.json()); } catch { return errorResponse("INVALID_JSON", "Request body must be valid JSON.", 400); }
   const parsed = caseStudyInputSchema.safeParse(body);
   if (!parsed.success) return errorResponse("VALIDATION_ERROR", "Please check the highlighted fields.", 400, validationIssues(parsed.error));
+  if (parsed.data.scheduledAt && !isFutureDate(parsed.data.scheduledAt)) {
+    return errorResponse("INVALID_SCHEDULE", "Choose a publish time in the future.", 400);
+  }
   const db = await getDb();
-  await db.prepare("UPDATE case_studies SET slug=?, client=?, title=?, service_category=?, challenge=?, strategy=?, execution=?, results=?, testimonial=?, cover_media_id=?, featured=?, sort_order=?, status=?, published_at=?, updated_at=? WHERE id=?")
-    .bind(parsed.data.slug, parsed.data.client, parsed.data.title, parsed.data.serviceCategory, parsed.data.challenge, parsed.data.strategy, parsed.data.execution, parsed.data.results, parsed.data.testimonial, parsed.data.coverMediaId || null, parsed.data.featured ? 1 : 0, parsed.data.sortOrder, parsed.data.status, parsed.data.publishedAt || null, new Date().toISOString(), id)
+  if (!(await saveCurrentRevision(db, "case_study", id, user.id))) {
+    return errorResponse("NOT_FOUND", "Case study not found.", 404);
+  }
+  const status = parsed.data.scheduledAt ? "draft" : parsed.data.status;
+  const publishedAt = parsed.data.scheduledAt ? null : parsed.data.publishedAt || (status === "published" ? new Date().toISOString() : null);
+  await db.prepare("UPDATE case_studies SET slug=?, client=?, title=?, service_category=?, challenge=?, strategy=?, execution=?, results=?, testimonial=?, cover_media_id=?, featured=?, sort_order=?, status=?, published_at=?, scheduled_at=?, updated_at=? WHERE id=?")
+    .bind(parsed.data.slug, parsed.data.client, parsed.data.title, parsed.data.serviceCategory, parsed.data.challenge, parsed.data.strategy, parsed.data.execution, parsed.data.results, parsed.data.testimonial, parsed.data.coverMediaId || null, parsed.data.featured ? 1 : 0, parsed.data.sortOrder, status, publishedAt, parsed.data.scheduledAt || null, new Date().toISOString(), id)
     .run();
-  await recordActivity(db, { actorUserId: user.id, action: "case_study.update", entityType: "case_study", entityId: id, metadata: { slug: parsed.data.slug, status: parsed.data.status } });
+  await recordActivity(db, { actorUserId: user.id, action: "case_study.update", entityType: "case_study", entityId: id, metadata: { slug: parsed.data.slug, status, scheduledAt: parsed.data.scheduledAt || null } });
   await db.prepare("DELETE FROM case_study_metrics WHERE case_study_id = ?").bind(id).run();
   /* db.batch() rejects an empty statement list, so rows that carry no metrics
      (concept/demo entries, which ship without fabricated results) must skip

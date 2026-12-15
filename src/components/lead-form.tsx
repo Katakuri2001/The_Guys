@@ -79,22 +79,22 @@ export function LeadForm() {
       <div className="form-grid">
         <label>
           {t("form.name")}
-          <input required name="name" placeholder={t("form.namePlaceholder")} aria-invalid={!!errors.name} aria-describedby={errors.name ? "err-name" : undefined} />
+          <input required name="name" placeholder={t("form.namePlaceholder")} autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? "err-name" : undefined} />
           {errors.name && <span id="err-name" className="field-error" role="alert">{errors.name}</span>}
         </label>
         <label>
           {t("form.email")}
-          <input required type="email" name="email" placeholder={t("form.emailPlaceholder")} aria-invalid={!!errors.email} aria-describedby={errors.email ? "err-email" : undefined} />
+          <input required type="email" name="email" placeholder={t("form.emailPlaceholder")} autoComplete="email" spellCheck={false} aria-invalid={!!errors.email} aria-describedby={errors.email ? "err-email" : undefined} />
           {errors.email && <span id="err-email" className="field-error" role="alert">{errors.email}</span>}
         </label>
         <label>
           {t("form.company")}
-          <input required name="company" placeholder={t("form.companyPlaceholder")} aria-invalid={!!errors.company} aria-describedby={errors.company ? "err-company" : undefined} />
+          <input required name="company" placeholder={t("form.companyPlaceholder")} autoComplete="organization" aria-invalid={!!errors.company} aria-describedby={errors.company ? "err-company" : undefined} />
           {errors.company && <span id="err-company" className="field-error" role="alert">{errors.company}</span>}
         </label>
         <label>
           {t("form.need")}
-          <select required name="service" defaultValue="" aria-invalid={!!errors.service} aria-describedby={errors.service ? "err-service" : undefined}>
+          <select required name="service" defaultValue="" autoComplete="off" aria-invalid={!!errors.service} aria-describedby={errors.service ? "err-service" : undefined}>
             <option value="" disabled>{t("form.needDefault")}</option>
             {items.map((item) => (
               <option key={item.id} value={item.id}>{item.title}</option>
@@ -105,7 +105,7 @@ export function LeadForm() {
       </div>
       <label className="full-field">
         {t("form.message")}
-        <textarea required name="message" rows={4} placeholder={t("form.messagePlaceholder")} aria-invalid={!!errors.message} aria-describedby={errors.message ? "err-message" : undefined} />
+        <textarea required name="message" rows={4} placeholder={t("form.messagePlaceholder")} autoComplete="off" aria-invalid={!!errors.message} aria-describedby={errors.message ? "err-message" : undefined} />
         {errors.message && <span id="err-message" className="field-error" role="alert">{errors.message}</span>}
       </label>
       <input className="honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />

@@ -66,8 +66,10 @@ export default function AdminServicesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [mutating, setMutating] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,6 +78,7 @@ export default function AdminServicesPage() {
 
   async function fetchData() {
     setLoading(true);
+    setError("");
     try {
       const res = await fetch("/api/admin/services", {
         headers: { "Content-Type": "application/json" },
@@ -93,16 +96,19 @@ export default function AdminServicesPage() {
   function startCreate() {
     setEditingId(null);
     setDraft(EMPTY_DRAFT);
+    setFormOpen(true);
   }
 
   function startEdit(s: Service) {
     setEditingId(s.id);
     setDraft(toDraft(s));
+    setFormOpen(true);
   }
 
   function cancelEdit() {
     setEditingId(null);
     setDraft(EMPTY_DRAFT);
+    setFormOpen(false);
   }
 
   async function handleSave() {
@@ -129,7 +135,7 @@ export default function AdminServicesPage() {
       );
       if (!res.ok) throw new Error("Failed to save service");
       cancelEdit();
-      fetchData();
+      await fetchData();
     } catch {
       setError("Unable to save service. Check the fields and try again.");
     } finally {
@@ -138,16 +144,24 @@ export default function AdminServicesPage() {
   }
 
   async function handleDelete(id: string) {
-    const res = await fetch(`/api/admin/services/${id}`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-    });
-    if (!res.ok) throw new Error("Failed to delete service");
-    setOpenDelete(null);
-    fetchData();
+    setMutating(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/services/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+      });
+      if (!res.ok) throw new Error("Failed to delete service");
+      setOpenDelete(null);
+      await fetchData();
+    } catch {
+      setError("Unable to delete service. Please try again.");
+    } finally {
+      setMutating(false);
+    }
   }
 
-  function toggleActive(s: Service) {
+  async function toggleActive(s: Service) {
     const payload = {
       slug: s.slug,
       name: s.name,
@@ -158,11 +172,21 @@ export default function AdminServicesPage() {
       sortOrder: s.sortOrder,
       isActive: !s.isActive,
     };
-    fetch(`/api/admin/services/${s.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }).then(() => fetchData());
+    setMutating(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/services/${s.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error("Failed to update service");
+      await fetchData();
+    } catch {
+      setError("Unable to update service. Please try again.");
+    } finally {
+      setMutating(false);
+    }
   }
 
   if (loading) {
@@ -207,7 +231,7 @@ export default function AdminServicesPage() {
             </div>
           )}
 
-          {(editingId !== null || draft.name !== "" || draft.slug !== "") && (
+          {formOpen && (
             <div className="admin-form glass-surface">
               <h2 className="admin-form-title">{editingId ? "Edit Service" : "New Service"}</h2>
               <div className="admin-form-grid">
@@ -323,6 +347,7 @@ export default function AdminServicesPage() {
                         type="button"
                         role="switch"
                         aria-checked={s.isActive}
+                        disabled={mutating}
                         onClick={() => toggleActive(s)}
                         className={`admin-badge admin-badge-featured ${s.isActive ? "is-on" : "is-off"}`}
                         title={s.isActive ? "Deactivate (hide from site)" : "Activate (show on site)"}
@@ -364,7 +389,7 @@ export default function AdminServicesPage() {
 
           {openDelete && (
             <div className="admin-modal-overlay" onClick={() => setOpenDelete(null)}>
-              <div className="admin-modal glass-surface-strong">
+              <div className="admin-modal glass-surface-strong" onClick={(event) => event.stopPropagation()}>
                 <h2 className="admin-modal-title">Delete Service</h2>
                 <p className="admin-modal-body">
                   Are you sure you want to delete this service? This action cannot be undone.
@@ -373,8 +398,8 @@ export default function AdminServicesPage() {
                   <button type="button" className="btn btn-text" onClick={() => setOpenDelete(null)}>
                     Cancel
                   </button>
-                  <button type="button" className="btn btn-primary" onClick={() => handleDelete(openDelete!)}>
-                    Delete
+                  <button type="button" className="btn btn-primary" onClick={() => handleDelete(openDelete!)} disabled={mutating}>
+                    {mutating ? "Deleting…" : "Delete"}
                   </button>
                 </div>
               </div>
